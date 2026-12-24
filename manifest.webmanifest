@@ -1,0 +1,15 @@
+{
+  "name": "tanto_tool",
+  "short_name": "tanto",
+  "description": "短答式対策ツール(画面のみ。問題データは端末に取り込む)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#223344",
+  "theme_color": "#223344",
+  "lang": "ja",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tanto_tool 202612241815</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#223344">
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,"Hiragino Sans","Yu Gothic",sans-serif;margin:0;background:#f6f6f4;color:#222;overflow-x:hidden}
+nav{display:flex;gap:4px;padding:8px;background:#223;position:sticky;top:0;z-index:5}
+nav button{flex:1;padding:10px 4px;border:0;border-radius:6px;background:#445;color:#fff;font-size:15px}
+nav button.on{background:#e8b64c;color:#000}
+section{display:none;padding:12px 12px 90px;max-width:820px;margin:0 auto}
+section.on{display:block}
+.card{background:#fff;border-radius:8px;padding:12px;margin:10px 0;box-shadow:0 1px 3px #0002;overflow-wrap:anywhere}
+.q{white-space:pre-wrap;line-height:1.7;font-size:15px}
+button.b{min-height:42px;padding:9px 14px;border:0;border-radius:6px;background:#2a6;color:#fff;font-size:15px;margin:4px 4px 4px 0}
+button.b.g{background:#889}button.b.w{background:#c60}
+label.o{display:block;padding:10px;border:1px solid #ccd;border-radius:6px;margin:6px 0;line-height:1.6}
+label.o.sel{background:#eef}
+.ox button{min-width:56px;min-height:44px;padding:8px 16px;margin:4px 4px 0 0;border:1px solid #889;background:#fff;border-radius:6px;font-size:18px}
+.ox button.on{background:#336;color:#fff}
+.ok{color:#080}.ng{color:#c00}.wn{color:#c60}.mu{color:#888;font-size:13px}
+select,input[type=text]{padding:8px;font-size:15px;max-width:100%}
+input[type=file]{max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #ddd;padding:4px;text-align:left;vertical-align:top}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.bl{margin:8px 0}.bl select{width:100%}
+#ink{position:absolute;left:0;top:0;z-index:4;pointer-events:none;touch-action:auto}
+body.drawing #ink{pointer-events:auto;touch-action:none}
+#inkbar{position:fixed;right:8px;bottom:8px;z-index:6;display:none;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:calc(100vw - 16px)}
+#inkbar.show{display:flex}
+#inkbar button{min-width:48px;min-height:48px;border:2px solid #fff;border-radius:24px;background:#334;color:#fff;font-size:14px;box-shadow:0 1px 4px #0005;padding:0 10px}
+#inkbar .tl{display:none}
+body.drawing #inkbar .tl{display:inline-block}
+#inkbar button.sel{border-color:#e8b64c;outline:2px solid #e8b64c}
+#ink_tg.on{background:#e8b64c;color:#000}
+#ver{position:fixed;left:6px;bottom:3px;z-index:3;font-size:10px;color:#999;pointer-events:none}
+@media(max-width:600px){section{padding:8px 8px 120px}.row select{flex:1 1 45%}.card{padding:10px}nav button{font-size:14px}}
+</style></head><body>
+<div id="ver">202612241815</div>
+<nav id="nav"><button data-s="imp">取り込み</button><button data-s="q">出題</button><button data-s="wr">間違い</button><button data-s="ex">書き出し</button></nav>
+
+<section id="s_imp"><div class="card">
+<div class="row">問 CSV <input type="file" id="f_q" accept=".csv,text/csv" multiple></div>
+<div class="row">肢 CSV <input type="file" id="f_l" accept=".csv,text/csv" multiple></div>
+<div class="row">根拠 CSV <input type="file" id="f_g" accept=".csv,text/csv" multiple></div>
+<div class="row">空欄 CSV <input type="file" id="f_b" accept=".csv,text/csv" multiple></div>
+<div class="row">記録 CSV <input type="file" id="f_r" accept=".csv,text/csv" multiple></div>
+<div class="row">全データ <input type="file" id="f_all" accept=".json,application/json"></div>
+<div class="row"><label><input type="checkbox" id="sw_add" checked> 今ある分に足す</label></div>
+<button class="b" id="go_imp">読み込む</button> <span id="imp_msg" class="mu"></span>
+</div></section>
+
+<section id="s_q">
+<div class="card" id="flt">
+<div class="row"><select id="fl_subj"></select><select id="fl_year"></select><select id="fl_field"></select><select id="fl_topic"></select>
+<select id="fl_mode"><option value="all">全部</option><option value="new">未回答</option><option value="wrong">間違えた</option><option value="warn">⚠だけ</option></select></div>
+<div class="row"><select id="fl_unit"><option value="l">肢別</option><option value="q">問別</option></select><select id="fl_blank"><option value="k">空欄: 知識単位</option><option value="c">空欄: 組合せ</option></select></div>
+<div class="row"><label><input type="checkbox" id="sw_show" checked> ⚠の問も出す</label><label><input type="checkbox" id="sw_stat"> ⚠を集計・Ankiに含める</label><label><input type="checkbox" id="sw_shuf"> 順不同</label></div>
+<div class="row"><button class="b" id="go_start">開始</button><span id="stat" class="mu"></span></div>
+</div>
+<div id="qbox"></div>
+</section>
+
+<section id="s_wr"><div class="card"><div class="row"><button class="b" id="go_wrq">間違えたものを出題</button><span id="wr_n" class="mu"></span></div></div><div id="wr_list"></div></section>
+
+<section id="s_ex"><div class="card">
+<div class="row"><button class="b" id="go_all">全データを書き出す</button></div>
+<div class="row"><button class="b" id="go_rec">記録 CSV を書き出す</button><button class="b" id="go_anki">Anki CSV を書き出す</button><button class="b w" id="go_clr">端末の記録を消す</button></div>
+</div></section>
+
+<canvas id="ink"></canvas>
+<div id="inkbar">
+<button class="tl" data-t="pr" style="background:#d22">赤</button><button class="tl" data-t="pb" style="background:#1a4fd6">青</button>
+<button class="tl" data-t="my" style="background:#f2d200;color:#000">黄▮</button><button class="tl" data-t="mb" style="background:#6ab0ff;color:#000">青▮</button>
+<button class="tl" data-t="er">消</button><button class="tl" id="ink_undo">↶</button><button class="tl" id="ink_clr">全消</button>
+<button id="ink_tg">描く</button>
+</div>
+
+<script>
+const VER="202612241815";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const S={raw:{q:[],l:[],g:[],b:[]},G:{},Q:[],L:[],B:{},bById:{},byQ:{},qById:{},rec:[],list:[],i:0,ans:{},graded:false,cnt:"",lastRes:null};
+const KEY="tanto_rec_v1",KQ="tanto_q_v1",KL="tanto_l_v1",KG="tanto_g_v1",KB="tanto_b_v1",KP="tanto_pref_v1",KI="tanto_ink_v1";
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+let DBP=null;
+function db(){return DBP||(DBP=new Promise((ok,ng)=>{try{const r=indexedDB.open("tanto_db",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error)}catch(e){ng(e)}}))}
+function idb(mode,fn){return db().then(d=>new Promise((ok,ng)=>{const t=d.transaction("kv",mode),q=fn(t.objectStore("kv"));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>ng(t.error)}))}
+const idbGet=k=>idb("readonly",o=>o.get(k)),idbSet=(k,v)=>idb("readwrite",o=>o.put(v,k));
+async function saveData(k,v){try{await idbSet(k,v);try{localStorage.removeItem(k)}catch(e){}}catch(e){localStorage.setItem(k,JSON.stringify(v))}}
+function now(){const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+p(d.getHours())+p(d.getMinutes())}
+function parseCSV(t){t=t.replace(/^﻿/,"");const r=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==","){row.push(f);f=""}else if(c=="\n"||c=="\r"){if(c=="\r"&&t[i+1]=="\n")i++;row.push(f);r.push(row);row=[];f=""}else f+=c}if(f!==""||row.length){row.push(f);r.push(row)}return r.filter(x=>x.length>1||x[0]!=="")}
+function toObjs(rows){const h=rows[0].map(x=>x.replace(/\(.*$/,""));return rows.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=r[i]==null?"":r[i]);return o})}
+function csvOut(rows){return rows.map(r=>r.map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(",")).join("\r\n")}
+function dl(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+text],{type:"text/csv;charset=utf-8"}));a.download=name;a.click()}
+const readF=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsText(f,"utf-8")});
+const norm=s=>String(s||"").replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
+function pref(){try{return JSON.parse(lsGet(KP)||"{}")}catch(e){return{}}}
+function savePref(){lsSet(KP,JSON.stringify({unit:$("#fl_unit").value,blank:$("#fl_blank").value,ai:$("#ai_mode")?$("#ai_mode").value:(pref().ai||"a")}))}
+
+function setData(Q,L){S.raw.q=Q;S.raw.l=L;S.Q=Q;S.L=L;S.byQ={};S.qById={};Q.forEach(q=>{S.qById[q.問ID]=q;S.byQ[q.問ID]=[]});L.forEach(l=>{(S.byQ[l.問ID]=S.byQ[l.問ID]||[]).push(l)});fillFilters()}
+function setG(R){S.raw.g=R;S.G={};R.forEach(o=>{const id=o.ID||o.肢ID||o.問ID;if(id)S.G[id]=o.根拠||""})}
+function setB(R){S.raw.b=R;S.B={};S.bById={};const gl={};R.forEach(o=>{if(!o.空欄ID)return;const qid=o.問ID;if(o.語群)gl[qid]=o.語群;const b={cand:o.候補||"",id:o.空欄ID,qid,no:o.空欄,ans:o.正解の記号,word:o.正しい語句,src:o.出所};(S.B[qid]=S.B[qid]||[]).push(b);S.bById[b.id]=b});Object.keys(S.B).forEach(qid=>{const ch=String(gl[qid]||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(\S)．(.*)$/);return m?{k:m[1],w:m[2]}:{k:x,w:x}});S.B[qid].forEach(b=>{const c=b.cand?ch.filter(x=>b.cand.includes(x.k)):[];b.ch=c.length?c:ch})})}
+function gOf(id){return S.G[id]||""}
+function loadRec(){try{S.rec=JSON.parse(lsGet(KEY)||"[]")}catch(e){S.rec=[]}}
+function saveRec(){lsSet(KEY,JSON.stringify(S.rec))}
+function fillFilters(){const u=k=>[...new Set(S.Q.map(q=>q[k]).filter(Boolean))];const f=(id,a,all)=>{$(id).innerHTML='<option value="">'+all+'</option>'+a.map(x=>'<option>'+esc(x)+'</option>').join("")};f("#fl_subj",u("科目"),"科目");f("#fl_year",u("年度"),"年度");f("#fl_field",u("分野"),"分野");fillTopic()}
+function fillTopic(){const fv=$("#fl_field").value,sv=$("#fl_subj").value,cur=$("#fl_topic").value;const a=[...new Set(S.Q.filter(q=>(!fv||q.分野==fv)&&(!sv||q.科目==sv)).map(q=>q.論点).filter(Boolean))];$("#fl_topic").innerHTML='<option value="">論点</option>'+a.map(x=>'<option>'+esc(x)+'</option>').join("");if(a.includes(cur))$("#fl_topic").value=cur}
+
+function latest(){const m={};S.rec.forEach(r=>{if(r.res)m[r.lid]=r});return m}
+function declOf(id){let d="";S.rec.forEach(r=>{if(r.lid==id&&r.decl)d=r.decl});return d}
+function oldOf(id){return S.rec.some(r=>r.lid==id&&r.old)}
+function revOf(l){if(oldOf(l.肢ID))return"申告:要確認";return l.改正注意||""}
+function truthOf(l){const d=declOf(l.肢ID);if(d==="正"||d==="誤")return{v:d,k:"申告"};const m=String(l.肢の正誤).match(/(申告|確定|推定):(正|誤)/);return m?{v:m[2],k:m[1]}:{v:null,k:""}}
+function banned(l){return /現行法で誤り/.test(revOf(l))}
+function warnQ(qid){return(S.byQ[qid]||[]).some(l=>revOf(l)&&revOf(l)!=="")}
+function kind(q){const t=q.問のタイプ||"";if(/個数/.test(t))return"cnt";if(/1か2|１か２/.test(t))return"ox";if(/2個|2つ|順不同/.test(t))return"multi";const ls=S.byQ[q.問ID]||[];if(ls.length&&!ls.every(l=>/^\d+$/.test(norm(l.肢記号))))return"ox";return"single"}
+function isBlankQ(q){return /空欄/.test(q.問のタイプ||"")&&(S.B[q.問ID]||[]).length>0}
+function off(q){return /１．０個|1．0個|1\.0個/.test(q.設問文)?1:0}
+function ansSet(q){return new Set((norm(q.正解).match(/\d/g)||[]))}
+
+function filteredQ(){const a=S.Q.filter(q=>(!$("#fl_subj").value||q.科目==$("#fl_subj").value)&&(!$("#fl_year").value||q.年度==$("#fl_year").value)&&(!$("#fl_field").value||q.分野==$("#fl_field").value)&&(!$("#fl_topic").value||q.論点==$("#fl_topic").value));return a.filter(q=>{const ls=S.byQ[q.問ID]||[];if(ls.some(banned))return false;if(!$("#sw_show").checked&&warnQ(q.問ID))return false;return true})}
+function unitIds(u){if(u.t=="l")return[u.l.肢ID];if(u.t=="b")return[u.b.id];if(u.t=="bq")return S.B[u.q.問ID].map(b=>b.id);return(S.byQ[u.q.問ID]||[]).map(l=>l.肢ID)}
+function unitKey(u){return u.t=="l"?"l:"+u.l.肢ID:u.t=="b"?"b:"+u.b.id:"q:"+u.q.問ID}
+function buildUnits(){const byL=$("#fl_unit").value=="l",kn=$("#fl_blank").value=="k",U=[];filteredQ().forEach(q=>{if(isBlankQ(q)){if(!kn)U.push({t:"q",q});else if(byL)S.B[q.問ID].forEach(b=>U.push({t:"b",q,b}));else U.push({t:"bq",q})}else if(byL)(S.byQ[q.問ID]||[]).forEach(l=>U.push({t:"l",q,l}));else U.push({t:"q",q})});const lt=latest(),mode=$("#fl_mode").value;let r=U.filter(u=>{const ids=unitIds(u);if(mode=="new")return!ids.some(id=>lt[id]);if(mode=="wrong")return ids.some(id=>lt[id]&&lt[id].res=="×");if(mode=="warn")return u.t=="l"?!!revOf(u.l):warnQ(u.q.問ID);return true});if($("#sw_shuf").checked)r.sort(()=>Math.random()-.5);return r}
+function allIds(){return S.L.map(l=>({id:l.肢ID,warn:!!revOf(l)})).concat(Object.keys(S.bById).map(id=>({id,warn:false})))}
+function stats(){const lt=latest(),st=$("#sw_stat").checked;let o=0,n=0;allIds().forEach(x=>{const r=lt[x.id];if(!r)return;if(!st&&x.warn)return;if(r.res=="○")o++;else if(r.res=="×")n++});$("#stat").textContent=(o+n)?`正答率 ${Math.round(o*100/(o+n))}%(${o}/${o+n})`:""}
+
+function show(id){$$("section").forEach(s=>s.classList.toggle("on",s.id=="s_"+id));$$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.s==id));if(id=="wr")renderWr();if(id=="q")stats();INK.vis(id=="q")}
+$$("nav button").forEach(b=>b.onclick=()=>show(b.dataset.s));
+$("#fl_field").onchange=fillTopic;$("#fl_subj").onchange=fillTopic;$("#fl_unit").onchange=savePref;$("#fl_blank").onchange=savePref;
+
+const gid=o=>o.ID||o.肢ID||o.問ID;
+function mergeById(old,add,key){const m=new Map(old.map(o=>[key(o),o]));add.forEach(o=>m.set(key(o),o));return[...m.values()]}
+function mergeByQ(old,add){const ids=new Set(add.map(o=>o.問ID));return old.filter(o=>!ids.has(o.問ID)).concat(add)}
+function addRec(R){const k=r=>[r.t,r.lid,r.mine,r.res,r.decl,r.old].join("|"),seen=new Set(S.rec.map(k));R.forEach(r=>{if(!seen.has(k(r))){seen.add(k(r));S.rec.push(r)}});S.rec.sort((a,b)=>String(a.t).localeCompare(String(b.t)));saveRec()}
+async function putData(d,add){
+if(d.q.length||d.l.length){const q=add?mergeById(S.raw.q,d.q,o=>o.問ID):(d.q.length?d.q:S.raw.q),l=add?mergeByQ(S.raw.l,d.l):(d.l.length?d.l:S.raw.l);q.sort((a,b)=>(Number(b.年度)||0)-(Number(a.年度)||0));setData(q,l);await saveData(KQ,q);await saveData(KL,l)}
+if(d.g.length){const g=add?mergeById(S.raw.g,d.g,gid):d.g;setG(g);await saveData(KG,g)}
+if(d.b.length){const b=add?mergeByQ(S.raw.b,d.b):d.b;setB(b);await saveData(KB,b)}}
+async function readCSVs(id,need){let out=[];for(const f of $(id).files){const o=toObjs(parseCSV(await readF(f)));if(o.length&&!need.every(k=>k in o[0]))throw new Error(f.name+" に "+need[0]+" の列がありません");out=out.concat(o)}return out}
+$("#go_imp").onclick=async()=>{try{$("#imp_msg").textContent="読み込み中";const add=$("#sw_add").checked;const d={q:await readCSVs("#f_q",["問ID","設問文"]),l:await readCSVs("#f_l",["肢ID"]),g:await readCSVs("#f_g",["根拠"]),b:await readCSVs("#f_b",["空欄ID"])};const R=(await readCSVs("#f_r",["日時"])).map(x=>({t:x.日時,lid:x.肢ID,mine:x["自分の○×"],res:x.結果,flag:x.要確認,decl:x.自己申告の正誤,memo:x.メモ,old:x["⚠改正で古い"],qid:x.問ID}));const fa=$("#f_all").files[0];if(fa){const j=JSON.parse((await readF(fa)).replace(/^\uFEFF/,""));if(j.app!="tanto")throw new Error("全データのファイルではありません");await putData({q:j.q||[],l:j.l||[],g:j.g||[],b:j.b||[]},add);addRec(j.rec||[])}await putData(d,add);addRec(R);["#f_q","#f_l","#f_g","#f_b","#f_r","#f_all"].forEach(i=>$(i).value="");showCount()}catch(e){$("#imp_msg").textContent="読み込めません: "+e.message}};
+function showCount(){$("#imp_msg").textContent=`問${S.Q.length} 肢${S.L.length} 根拠${Object.keys(S.G).length} 空欄${Object.keys(S.bById).length} 記録${S.rec.length}`}
+$("#go_all").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"tanto",ver:VER,q:S.raw.q,l:S.raw.l,g:S.raw.g,b:S.raw.b,rec:S.rec})],{type:"application/json"}));a.download="tanto_all_"+now()+".json";a.click()};
+
+$("#go_start").onclick=()=>{S.list=buildUnits();S.i=0;resetAns();renderQ();stats()};
+function resetAns(){S.ans={};S.graded=false;S.cnt="";S.lastRes=null}
+
+function qLabel(q){return`${q.年度} ${q.科目} 第${q.問番号}問(${q.配点}点)`}
+function wBadge(l){const r=revOf(l);return r?` <span class="wn">⚠${/^自動/.test(r)?"自動":""}</span>`:""}
+function chHtml(b,name,sel){return b.ch.map(c=>`<label class="o ${sel==c.k?"sel":""}"><input type="radio" name="${name}" data-k="${esc(c.k)}" ${sel==c.k?"checked":""}> <b>${esc(c.k)}</b> ${esc(c.w)}</label>`).join("")}
+function navHtml(){return`<div class="row"><button class="b" id="go_grade">採点</button><button class="b g" id="go_prev">前へ</button><button class="b g" id="go_next">次へ</button></div><div id="res"></div>`}
+function renderQ(){const box=$("#qbox");if(!S.list.length){box.innerHTML='<div class="card mu">出題なし</div>';INK.key(null);return}const u=S.list[S.i],q=u.q;
+let h=`<div class="card"><div class="mu">${S.i+1}/${S.list.length} ${esc(qLabel(q))} ${warnQ(q.問ID)?'<span class="wn">⚠</span>':""}</div><div class="q">${esc(q.設問文)}</div></div><div class="card">`;
+if(u.t=="l"){const l=u.l,a=S.ans[l.肢ID]||"";h+=`<div class="ox"><div class="q"><b>${esc(l.肢記号)}</b> ${esc(l.肢本文)}${wBadge(l)}</div><button data-l="${esc(l.肢ID)}" data-v="○" class="${a=="○"?"on":""}">○</button><button data-l="${esc(l.肢ID)}" data-v="×" class="${a=="×"?"on":""}">×</button></div>`}
+else if(u.t=="b"){h+=`<div><b>空欄${esc(u.b.no)}</b></div>`+chHtml(u.b,"bk",S.ans[u.b.id])}
+else if(u.t=="bq"){S.B[q.問ID].forEach(b=>{h+=`<div class="bl"><b>${esc(b.no)}</b> <select data-b="${esc(b.id)}"><option value=""></option>${b.ch.map(c=>`<option value="${esc(c.k)}" ${S.ans[b.id]==c.k?"selected":""}>${esc(c.k)} ${esc(c.w)}</option>`).join("")}</select></div>`})}
+else{const ls=S.byQ[q.問ID]||[],k=kind(q);ls.forEach(l=>{if(k=="ox"||k=="cnt"){const a=S.ans[l.肢ID]||"";h+=`<div class="ox"><b>${esc(l.肢記号)}</b> ${esc(l.肢本文)}${wBadge(l)}<br><button data-l="${esc(l.肢ID)}" data-v="○" class="${a=="○"?"on":""}">○</button><button data-l="${esc(l.肢ID)}" data-v="×" class="${a=="×"?"on":""}">×</button></div><hr>`}else{const sel=S.ans[l.肢ID];h+=`<label class="o ${sel?"sel":""}"><input type="${k=="multi"?"checkbox":"radio"}" name="c" data-l="${esc(l.肢ID)}" ${sel?"checked":""}> <b>${esc(l.肢記号)}</b> ${esc(l.肢本文)}${wBadge(l)}</label>`}});
+if(k=="cnt"){const n=ls.filter(l=>S.ans[l.肢ID]=="○").length;h+=`<div class="row">答え <select id="cnt_sel"><option value=""></option>${[1,2,3,4,5,6].map(i=>`<option ${S.cnt==i?"selected":""}>${i}</option>`).join("")}</select><span class="mu">○=${n}個 → ${n+off(q)}</span></div>`}}
+h+=`</div>`+navHtml();box.innerHTML=h;
+$$("#qbox .ox button").forEach(b=>b.onclick=()=>{S.ans[b.dataset.l]=b.dataset.v;if(u.t=="q"&&kind(q)=="cnt"){const n=(S.byQ[q.問ID]||[]).filter(l=>S.ans[l.肢ID]=="○").length;S.cnt=n+off(q)}renderQ()});
+$$("#qbox input[name=c]").forEach(b=>b.onchange=()=>{const ls=S.byQ[q.問ID]||[];if(kind(q)!="multi")ls.forEach(l=>delete S.ans[l.肢ID]);if(b.checked)S.ans[b.dataset.l]=1;else delete S.ans[b.dataset.l];$$("#qbox label.o").forEach(x=>x.classList.toggle("sel",x.querySelector("input").checked))});
+$$("#qbox input[name=bk]").forEach(b=>b.onchange=()=>{S.ans[u.b.id]=b.dataset.k;$$("#qbox label.o").forEach(x=>x.classList.toggle("sel",x.querySelector("input").checked))});
+$$("#qbox select[data-b]").forEach(s=>s.onchange=()=>{S.ans[s.dataset.b]=s.value});
+const cs=$("#cnt_sel");if(cs)cs.onchange=()=>S.cnt=cs.value;
+$("#go_grade").onclick=grade;$("#go_prev").onclick=()=>{if(S.i>0){S.i--;resetAns();renderQ()}};$("#go_next").onclick=()=>{if(S.i<S.list.length-1){S.i++;resetAns();renderQ()}};
+INK.key(unitKey(u));if(S.lastRes)renderRes();INK.fit()}
+
+function grade(){const u=S.list[S.i],q=u.q,t=now(),rows=[];let ok=true;
+if(u.t=="l"){const l=u.l,tr=truthOf(l),mine=S.ans[l.肢ID]||"";let res="";if(tr.v&&mine)res=((tr.v=="正")==(mine=="○"))?"○":"×";else res=mine?"不明":"";if(res)S.rec.push({t,lid:l.肢ID,mine,res,flag:(res=="不明"||tr.k=="推定")?"要確認":"",decl:"",memo:"",old:"",qid:q.問ID});rows.push({l,mine,res,tr});ok=res=="○"}
+else if(u.t=="b"||u.t=="bq"){const bs=u.t=="b"?[u.b]:S.B[q.問ID];bs.forEach(b=>{const mine=S.ans[b.id]||"";const res=mine?(mine==b.ans?"○":"×"):"×";if(res!="○")ok=false;S.rec.push({t,lid:b.id,mine,res,flag:"",decl:"",memo:"",old:"",qid:q.問ID});rows.push({b,mine,res})})}
+else{const ls=S.byQ[q.問ID]||[],k=kind(q),as=ansSet(q);let okAll=true;ls.forEach(l=>{const tr=truthOf(l);let mine="",res="";if(k=="ox"||k=="cnt"){mine=S.ans[l.肢ID]||"";if(tr.v&&mine)res=((tr.v=="正")==(mine=="○"))?"○":"×";else res=mine?"不明":""}else{const sel=!!S.ans[l.肢ID];mine=sel?"選":"";const sym=norm(l.肢記号);const exp=(as.size&&/^\d$/.test(sym))?as.has(sym):(tr.v=="正");res=(sel===exp)?"○":"×"}
+if(res=="×")okAll=false;rows.push({l,mine,res,tr});if(res)S.rec.push({t,lid:l.肢ID,mine,res,flag:(res=="不明"||tr.k=="推定")?"要確認":"",decl:"",memo:"",old:"",qid:q.問ID})});ok=okAll;if(k=="cnt")ok=String(S.cnt)==String(norm(q.正解).match(/\d/)||"")}
+saveRec();S.graded=true;S.lastRes={u,rows,ok};renderRes()}
+
+const AIM={a:"私の答えのどこが間違っているか(または引っかかったか)を、正解との違いから教えてください。",b:"この問題で引っかかりやすい点・間違えやすい点(ひっかけ)を教えてください。",c:"この論点をまったく知らない前提で、基礎から順に教えてください。"};
+function aiMode(){const e=$("#ai_mode");return e?e.value:(pref().ai||"a")}
+function aiHead(q){return`予備試験の短答式の問題について質問します。\n【${qLabel(q)}】\n${q.設問文}\n`}
+function aiTail(q){const g=gOf(q.問ID);return`${g?"\n問の解説: "+g+"\n":""}\n${AIM[aiMode()]||AIM.a}\n根拠は条文・判例に沿って端的にお願いします。分からない点があれば、先に私に聞いてください。`}
+function aiLimb(q,r){const l=r.l,g=gOf(l.肢ID);return aiHead(q)+`\n気になる肢: ${l.肢記号} ${l.肢本文}\n私の答え: ${r.mine||"未回答"}\nこの肢の正誤: ${r.tr.v||"不明"}\n問の正解: ${q.正解}\n根拠: ${[g,l.正誤の根拠].filter(Boolean).join(" ")}`+aiTail(q)}
+function aiQ(q,rows){return aiHead(q)+"\n各肢:\n"+rows.map(r=>`${r.l.肢記号} ${r.l.肢本文} / 私の答え: ${r.mine||"未回答"} / 正誤: ${r.tr.v||"不明"} / 結果: ${r.res||"-"}`).join("\n")+`\n問の正解: ${q.正解}`+aiTail(q)}
+function aiBlank(q,r){const b=r.b;return aiHead(q)+`\n気になる空欄: ${b.no}\n私の答え: ${r.mine?r.mine+" "+((b.ch.find(x=>x.k==r.mine)||{}).w||""):"未回答"}\n正解: ${b.ans} ${b.word}\n語群: ${b.ch.map(x=>x.k+" "+x.w).join(" / ")}`+aiTail(q)}
+function copyTxt(t){S.aiLast=t;let done=false;try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(()=>fbCopy(t));done=true}}catch(e){}if(!done)fbCopy(t)}
+function fbCopy(t){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;left:-999px;top:0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove()}
+function aiGo(t){copyTxt(t);window.open("https://claude.ai/new","_blank")}
+function limbRes(r,i,q,k){const l=r.l,rv=revOf(l);let h=`<div class="card"><b>${esc(l.肢記号)}</b> ${esc(l.肢本文)} <span class="${r.res=="○"?"ok":r.res=="×"?"ng":"mu"}">${r.res||"-"}</span> <span class="mu">${esc(l.肢の正誤)}</span>${rv?` <span class="wn">⚠${esc(rv)}</span>`:""}${gOf(l.肢ID)?`<div class="q">${esc(gOf(l.肢ID))}</div>`:""}<div class="mu">${esc(l.正誤の根拠)}</div>`;
+if((k=="ox"||k=="cnt"||k=="l")&&(!r.tr.v||r.tr.k=="推定"||/不明/.test(l.肢の正誤))){h+=`<div class="row">申告 <select data-d="${esc(l.肢ID)}"><option value=""></option><option value="正" ${declOf(l.肢ID)=="正"?"selected":""}>正</option><option value="誤" ${declOf(l.肢ID)=="誤"?"selected":""}>誤</option></select></div>`}
+return h+`<div class="row"><button class="b w" data-old="${esc(l.肢ID)}">⚠改正で古い</button><button class="b g" data-ai="${i}">AIに質問</button></div></div>`}
+function renderRes(){const {u,rows,ok}=S.lastRes,q=u.q;let h="";
+if(u.t=="b"||u.t=="bq"){h=`<div class="card"><b class="${ok?"ok":"ng"}">${ok?"正解":"不正解"}</b></div>`;rows.forEach(r=>{const c=r.b.ch.find(x=>x.k==r.mine);h+=`<div class="card"><b>${esc(r.b.no)}</b> <span class="${r.res=="○"?"ok":"ng"}">${r.res}</span> ${esc(r.b.ans)} ${esc(r.b.word)}${r.res!="○"&&r.mine?`<div class="mu">選んだもの: ${esc(r.mine)} ${esc(c?c.w:"")}</div>`:""}<div class="row"><button class="b g" data-aib="${rows.indexOf(r)}">AIに質問</button></div></div>`});h+=`<div class="row"><button class="b w" data-oldq="1">⚠改正で古い</button></div>`;if(gOf(q.問ID))h+=`<div class="card q">${esc(gOf(q.問ID))}</div>`}
+else if(u.t=="l"){h=limbRes(rows[0],0,q,"l")}
+else{const k=kind(q);h=`<div class="card"><b class="${ok?"ok":"ng"}">${ok?"正解":"不正解"}</b> 答え ${esc(q.正解)} ${k=="ox"?` <span class="mu">${rows.filter(r=>r.res=="○").length}/${rows.length}</span>`:""} ${q.備考?`<span class="mu">${esc(q.備考)}</span>`:""}${gOf(q.問ID)?`<div class="q">${esc(gOf(q.問ID))}</div>`:""}<div class="row"><button class="b g" data-aiq="1">AIに質問</button></div></div>`;rows.forEach((r,i)=>h+=limbRes(r,i,q,k))}
+$("#res").innerHTML=`<div class="row"><select id="ai_mode"><option value="a">間違えた点を教えて</option><option value="b">引っかかる点を教えて</option><option value="c">まったく知らない点を教えて</option></select></div>`+h;$("#ai_mode").value=pref().ai||"a";$("#ai_mode").onchange=savePref;
+$$("#res [data-d]").forEach(s=>s.onchange=()=>{S.rec.push({t:now(),lid:s.dataset.d,mine:"",res:"",flag:"",decl:s.value,memo:"",old:"",qid:q.問ID});saveRec();stats()});
+$$("#res [data-old]").forEach(b=>b.onclick=()=>{S.rec.push({t:now(),lid:b.dataset.old,mine:"",res:"",flag:"要確認",decl:"",memo:"",old:"1",qid:q.問ID});saveRec();b.textContent="⚠済";b.disabled=true;stats()});
+$$("#res [data-oldq]").forEach(b=>b.onclick=()=>{const t=now();(S.byQ[q.問ID]||[]).forEach(l=>S.rec.push({t,lid:l.肢ID,mine:"",res:"",flag:"要確認",decl:"",memo:"",old:"1",qid:q.問ID}));saveRec();b.textContent="⚠済";b.disabled=true;stats()});
+$$("#res [data-ai]").forEach(b=>b.onclick=()=>aiGo(aiLimb(q,rows[b.dataset.ai])));
+$$("#res [data-aib]").forEach(b=>b.onclick=()=>aiGo(aiBlank(q,rows[b.dataset.aib])));
+$$("#res [data-aiq]").forEach(b=>b.onclick=()=>aiGo(aiQ(q,rows)));
+stats();INK.fit()}
+
+function wrongItems(){const lt=latest(),st=$("#sw_stat").checked;const L=S.L.filter(l=>lt[l.肢ID]&&lt[l.肢ID].res=="×"&&!banned(l)&&(st||!revOf(l))).map(l=>({l}));const B=Object.values(S.bById).filter(b=>lt[b.id]&&lt[b.id].res=="×").map(b=>({b}));return L.concat(B)}
+function renderWr(){const ws=wrongItems();$("#wr_n").textContent=ws.length+"件";$("#wr_list").innerHTML=ws.map(x=>{if(x.b){const b=x.b,q=S.qById[b.qid]||{};return`<div class="card"><div class="mu">${esc(q.年度)} ${esc(q.科目)} 第${esc(q.問番号)}問 ${esc(q.論点)} ${esc(q.小分類||"")}</div><b>空欄${esc(b.no)}</b> ${esc(b.ans)} ${esc(b.word)}</div>`}const l=x.l,q=S.qById[l.問ID]||{};return`<div class="card"><div class="mu">${esc(q.年度)} ${esc(q.科目)} 第${esc(q.問番号)}問 ${esc(q.論点)} ${esc(q.小分類||"")}</div><b>${esc(l.肢記号)}</b> ${esc(l.肢本文)} <span class="mu">${esc(l.肢の正誤)}</span>${revOf(l)?' <span class="wn">⚠</span>':""}${gOf(l.肢ID)?`<div class="q">${esc(gOf(l.肢ID))}</div>`:""}<div class="mu">${esc(l.正誤の根拠)}</div></div>`}).join("")}
+$("#go_wrq").onclick=()=>{$("#fl_mode").value="wrong";show("q");$("#go_start").click()};
+
+$("#go_rec").onclick=()=>dl("tanto_rec_"+now()+".csv",csvOut([["日時","肢ID","自分の○×","結果","要確認","自己申告の正誤","メモ","⚠改正で古い","問ID"]].concat(S.rec.map(r=>[r.t,r.lid,r.mine,r.res,r.flag,r.decl,r.memo,r.old,r.qid]))));
+$("#go_anki").onclick=()=>{const rows=[],br=s=>esc(s).replace(/\n/g,"<br>");wrongItems().forEach(x=>{if(x.b){const b=x.b,q=S.qById[b.qid];if(!q)return;rows.push([`【${qLabel(q)}】<br>${br(q.設問文)}<br><br><b>空欄${esc(b.no)}</b> に入る語句は?`,`${esc(b.ans)} ${br(b.word)}${gOf(q.問ID)?"<br>"+br(gOf(q.問ID)):""}<br>${esc(q.分野||"")} ${esc(q.論点)} ${esc(q.小分類||"")}`,`短答(${q.年度})(${q.科目})`]);return}const l=x.l,q=S.qById[l.問ID];if(!q)return;rows.push([`【${qLabel(q)}】<br>${br(q.設問文)}<br><br><b>${esc(l.肢記号)}</b> ${br(l.肢本文)}`,`${esc(l.肢の正誤)}<br>${gOf(l.肢ID)?br(gOf(l.肢ID))+"<br>":""}${br(l.正誤の根拠)}<br>正解: ${esc(q.正解)}${gOf(q.問ID)?"<br>"+br(gOf(q.問ID)):""}<br>${esc(q.分野||"")} ${esc(q.論点)} ${esc(q.小分類||"")}`,`短答(${q.年度})(${q.科目})`])});dl("tanto_anki_"+now()+".csv","#separator:Comma\r\n#html:true\r\n#tags column:3\r\n"+csvOut(rows))};
+$("#go_clr").onclick=()=>{if(confirm("端末の記録を消します")){S.rec=[];saveRec();stats()}};
+
+const INK=(()=>{const cv=$("#ink"),bar=$("#inkbar"),ctx=cv.getContext&&cv.getContext("2d");
+const ST={pr:{c:"#d22",w:2.5},pb:{c:"#1a4fd6",w:2.5},my:{c:"rgba(255,215,0,.38)",w:18},mb:{c:"rgba(60,150,255,.3)",w:18}};
+let on=false,tool="pr",k=null,strokes=[],hist=[],cur=null,erasing=false,store={};
+try{store=JSON.parse(lsGet(KI)||"{}")}catch(e){store={}}
+function persist(){if(!k)return;if(strokes.length)store[k]=strokes;else delete store[k];lsSet(KI,JSON.stringify(store))}
+function snap(){hist.push(JSON.stringify(strokes));if(hist.length>50)hist.shift()}
+function dr(s){if(!ctx||!s.p.length)return;const st=ST[s.t]||ST.pr;ctx.strokeStyle=st.c;ctx.lineWidth=st.w;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(s.p[0][0],s.p[0][1]);if(s.p.length==1)ctx.lineTo(s.p[0][0]+.1,s.p[0][1]);for(let i=1;i<s.p.length;i++)ctx.lineTo(s.p[i][0],s.p[i][1]);ctx.stroke()}
+function redraw(){if(!ctx)return;const d=window.devicePixelRatio||1;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,cv.width,cv.height);strokes.forEach(dr);if(cur&&cur.p)dr(cur)}
+function fit(){const de=document.documentElement;cv.style.height="0px";cv.style.width="0px";const w=de.scrollWidth,h=Math.max(de.scrollHeight,window.innerHeight),d=window.devicePixelRatio||1;cv.style.width=w+"px";cv.style.height=h+"px";if(cv.width!=Math.round(w*d)||cv.height!=Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}redraw()}
+function pt(e){return[Math.round(e.pageX*10)/10,Math.round(e.pageY*10)/10]}
+function near(s,x,y,r){for(let i=0;i<s.p.length;i++){const a=s.p[i],b=s.p[i+1]||a;const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?((x-a[0])*dx+(y-a[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));const px=a[0]+t*dx-x,py=a[1]+t*dy-y;if(px*px+py*py<=r*r)return true}return false}
+function erase(x,y){const keep=strokes.filter(s=>!near(s,x,y,(ST[s.t]?ST[s.t].w/2:2)+12));if(keep.length!=strokes.length){if(!erasing){snap();erasing=true}strokes=keep;redraw()}}
+cv.addEventListener("pointerdown",e=>{if(!on)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=pt(e);if(tool=="er"){erasing=false;cur={er:1};erase(p[0],p[1]);return}cur={t:tool,p:[p]};redraw()});
+cv.addEventListener("pointermove",e=>{if(!on||!cur)return;e.preventDefault();const p=pt(e);if(cur.er){erase(p[0],p[1]);return}const q=cur.p[cur.p.length-1];if(Math.abs(q[0]-p[0])+Math.abs(q[1]-p[1])<1.5)return;cur.p.push(p);redraw()});
+function end(){if(!cur)return;if(cur.er){if(erasing)persist();erasing=false;cur=null;return}snap();strokes.push(cur);cur=null;persist();redraw()}
+cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+function setOn(v){on=v;document.body.classList.toggle("drawing",on);$("#ink_tg").classList.toggle("on",on);$("#ink_tg").textContent=on?"描く:入":"描く";fit()}
+$("#ink_tg").onclick=()=>setOn(!on);
+$$("#inkbar [data-t]").forEach(b=>b.onclick=()=>{tool=b.dataset.t;$$("#inkbar [data-t]").forEach(x=>x.classList.toggle("sel",x==b))});
+$("#inkbar [data-t=pr]").classList.add("sel");
+$("#ink_undo").onclick=()=>{if(!hist.length)return;strokes=JSON.parse(hist.pop());persist();redraw()};
+$("#ink_clr").onclick=()=>{if(!strokes.length)return;snap();strokes=[];persist();redraw()};
+window.addEventListener("resize",()=>fit());
+return{key(nk){if(nk===k)return;persist();k=nk;strokes=nk&&store[nk]?JSON.parse(JSON.stringify(store[nk])):[];hist=[];cur=null;redraw()},fit,vis(v){bar.classList.toggle("show",v);cv.style.display=v?"block":"none";if(!v&&on)setOn(false);if(v)fit()},get state(){return{on,tool,k,n:strokes.length,store:Object.keys(store)}}}})();
+
+try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("sw.js")}catch(e){}
+async function loadData(k){let v=null;try{v=await idbGet(k)}catch(e){}let ls=null;try{const t=lsGet(k);if(t)ls=JSON.parse(t)}catch(e){}return{v:v||[],ls}}
+(async function init(){loadRec();const p=pref();if(p.unit)$("#fl_unit").value=p.unit;if(p.blank)$("#fl_blank").value=p.blank;try{const[q,l,g,b]=await Promise.all([KQ,KL,KG,KB].map(loadData));if(q.v.length)setData(q.v,l.v);if(g.v.length)setG(g.v);if(b.v.length)setB(b.v);const d={q:q.ls||[],l:l.ls||[],g:g.ls||[],b:b.ls||[]};if(d.q.length||d.l.length||d.g.length||d.b.length)await putData(d,true)}catch(e){$("#imp_msg").textContent="保存できません: "+e.message}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}show(S.Q.length?"q":"imp");document.body.dataset.ready="1"})();
+</script></body></html>
