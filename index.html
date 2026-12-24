@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>tanto_tool 202612242346</title>
+<title>tanto_tool 202612242355</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#223344">
 <style>
 *{box-sizing:border-box}
@@ -22,7 +22,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 #ver{position:fixed;left:6px;bottom:3px;z-index:3;font-size:10px;color:#999;pointer-events:none}
 @media(max-width:600px){section{padding:8px 8px 120px}.row select{flex:1 1 45%}.card{padding:10px}nav button{font-size:14px}}
 </style></head><body>
-<!-- part:Ui v202612242346 needs:なし -->
+<!-- part:Ui v202612242355 needs:なし -->
 <style>
 .hide{display:none}
 </style>
@@ -34,7 +34,7 @@ card:(html,cls)=>`<div class="card${cls?" "+cls:""}">${html}</div>`,
 opts:(list,sel)=>list.map(([v,t])=>`<option value="${Ui.esc(v)}"${sel==v?" selected":""}>${Ui.esc(t)}</option>`).join("")};
 </script>
 <!-- /part:Ui -->
-<!-- part:Btn v202612242346 needs:Ui -->
+<!-- part:Btn v202612242355 needs:Ui -->
 <style>
 button.b{min-height:42px;padding:9px 14px;border:0;border-radius:6px;background:#2a6;color:#fff;font-size:15px;margin:4px 4px 4px 0}
 button.b.g{background:#889}button.b.w{background:#c60}
@@ -45,7 +45,7 @@ html(label,o){o=o||{};const k={main:"b",sub:"b g",warn:"b w",raw:""}[o.kind||"ma
 mount(root){root.querySelectorAll("[data-btn]").forEach(e=>{e.outerHTML=Btn.html(e.textContent,{id:e.dataset.btn,kind:e.dataset.kind,cls:e.dataset.cls,attr:e.dataset.attr})})}};
 </script>
 <!-- /part:Btn -->
-<!-- part:Pick v202612242346 needs:Ui -->
+<!-- part:Pick v202612242355 needs:Ui -->
 <style>
 input[type=file]{max-width:100%}
 </style>
@@ -56,7 +56,7 @@ async read(id){const out=[];for(const f of document.getElementById(id).files)out
 clear(ids){ids.forEach(i=>document.getElementById(i).value="")}};
 </script>
 <!-- /part:Pick -->
-<!-- part:Choice v202612242346 needs:Ui・Btn -->
+<!-- part:Choice v202612242355 needs:Ui・Btn -->
 <style>
 .ox button{min-width:56px;min-height:44px;padding:8px 16px;margin:4px 4px 0 0;border:1px solid #889;background:#fff;border-radius:6px;font-size:18px}
 .ox button.on{background:#336;color:#fff}
@@ -67,7 +67,7 @@ btns:(id,opts,val)=>opts.map(o=>Btn.html(o.t,{kind:"raw",cls:val==o.v?"on":"",at
 bind(root,fn){root.querySelectorAll(".ox button[data-v]").forEach(b=>b.onclick=()=>fn(b.dataset.l,b.dataset.v))}};
 </script>
 <!-- /part:Choice -->
-<!-- part:KEdit v202612242346 needs:Ui・Btn -->
+<!-- part:KEdit v202612242355 needs:Ui・Btn -->
 <style>
 .ke textarea{width:100%;min-height:96px;padding:8px;font:15px/1.6 inherit;border:1px solid #ccd;border-radius:6px}
 .ke input.sym{width:7em}
@@ -101,7 +101,7 @@ const msg=t=>{root.querySelector("#ke_msg").textContent=t};
 draw()}};
 </script>
 <!-- /part:KEdit -->
-<!-- part:InkStyle v202612242346 needs:なし -->
+<!-- part:InkStyle v202612242355 needs:なし -->
 <style>
 #ink{position:absolute;left:0;top:0;z-index:4;pointer-events:none;touch-action:auto}
 body.drawing #ink{pointer-events:auto;touch-action:none}
@@ -189,7 +189,7 @@ window.GAuth = (function () {
 })();
 </script>
 <!-- /part:GAuth -->
-<!-- part:DriveSync v202612242346 needs:GAuth -->
+<!-- part:DriveSync v202612242355 needs:GAuth -->
 <script>
 /* DriveSync: 記録を Google ドライブの固定名ファイルと混ぜ合わせる部品(アプリを選ばない)。
    記録の形は { days: {日付: {欄: 値}}, そのほかの欄… , mt: {d: {"日付|欄": 直した時刻}, s: {欄: 直した時刻}} }。
@@ -318,7 +318,7 @@ window.DriveSync = (function () {
 })();
 </script>
 <!-- /part:DriveSync -->
-<!-- part:SafeArea v202612242346 needs:なし -->
+<!-- part:SafeArea v202612242355 needs:なし -->
 <style>
 nav{padding-top:calc(8px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)))}
 section{margin-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
@@ -327,7 +327,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;z-index:9;height:v
 #ver{bottom:calc(3px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
 </style>
 <!-- /part:SafeArea -->
-<div id="ver">202612242346</div>
+<div id="ver">202612242355</div>
 <nav id="nav"><button data-s="imp">取り込み</button><button data-s="q">出題</button><button data-s="wr">間違い</button><button data-s="ex">書き出し</button></nav>
 
 <section id="s_imp"><div class="card">
@@ -361,14 +361,14 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;z-index:9;height:v
 <div id="inkbar"></div>
 
 <script>
-const VER="202612242346";
+const VER="202612242355";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=Ui.esc;
 $("#picks").innerHTML=[["問 CSV","f_q"],["肢 CSV","f_l"],["根拠 CSV","f_g"],["空欄 CSV","f_b"],["記述 CSV","f_k"],["記録 CSV","f_r"]].map(([l,i])=>Pick.html(l,i,".csv,text/csv",true)).join("")+Pick.html("全データ","f_all",".json,application/json");
 $("#inkbar").innerHTML=[["赤","pr"],["青","pb"],["黄▮","my"],["青▮","mb"],["消","er"]].map(([l,t])=>Btn.html(l,{kind:"raw",cls:"tl c-"+t,attr:`data-t="${t}"`})).join("")+Btn.html("↶",{kind:"raw",cls:"tl",id:"ink_undo"})+Btn.html("全消",{kind:"raw",cls:"tl",id:"ink_clr"})+Btn.html("描く",{kind:"raw",id:"ink_tg"});
 Btn.mount(document.body);
 const S={raw:{q:[],l:[],g:[],b:[],k:[]},E:{},P:{},K:{},kById:{},skip:{},G:{},Q:[],L:[],B:{},bById:{},byQ:{},qById:{},rec:[],list:[],i:0,ans:{},graded:false,cnt:"",lastRes:null};
-const KEY="tanto_rec_v1",KQ="tanto_q_v1",KL="tanto_l_v1",KG="tanto_g_v1",KB="tanto_b_v1",KK="tanto_k_v1",KE="tanto_e_v1",KD="tanto_dver_v1",KS="tanto_sync_at_v1",KP="tanto_pref_v1",KI="tanto_ink_v1";
+const KEY="tanto_rec_v1",KQ="tanto_q_v1",KL="tanto_l_v1",KG="tanto_g_v1",KB="tanto_b_v1",KK="tanto_k_v1",KE="tanto_e_v1",KD="tanto_dver_v1",KP="tanto_pref_v1",KI="tanto_ink_v1";
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 let DBP=null;
@@ -561,14 +561,14 @@ function syncApply(r,dirty){let n=0;const rv=String(r.dver||"");
 if((r.q||[]).length&&(!S.raw.q.length||rv>(lsGet(KD)||""))){setData(r.q,r.l||[]);dirty.add(KQ).add(KL);if((r.g||[]).length){setG(r.g);dirty.add(KG)}if((r.b||[]).length){setB(r.b);dirty.add(KB)}if((r.k||[]).length){setK(r.k);dirty.add(KK)}setK(S.raw.k);lsSet(KD,rv);n++}
 const m=mergeE(r.e||[]);if(m){dirty.add(KE);n+=m}const c=S.rec.length;addRec(r.rec||[]);return n+S.rec.length-c}
 function syncBox(){Ui.show($("#gcid_box"),!GAuth.native()&&!GAuth.sharedId());if(document.activeElement!==$("#gcid"))$("#gcid").value=GAuth.ownId()}
-async function doSync(quiet){if(syncing)return;const say=t=>$("#sync_msg").textContent=t;if(!GAuth.ok()){if(!quiet)say("クライアント ID がありません");return}
-syncing=true;if(!quiet)say("同期中");const dirty=new Set();
+async function doSync(){if(syncing)return;const say=t=>$("#sync_msg").textContent=t;if(!GAuth.ok()){say("クライアント ID がありません");return}
+syncing=true;say("同期中");const dirty=new Set();
 try{const res=await DriveSync.sync({folder:SYNC.folder,file:SYNC.file,backup:SYNC.backup,app:SYNC.app,data:allData,apply:r=>syncApply(r,dirty)});
 const V={[KQ]:()=>S.raw.q,[KL]:()=>S.raw.l,[KG]:()=>S.raw.g,[KB]:()=>S.raw.b,[KK]:()=>S.raw.k,[KE]:eList};for(const k of dirty)await saveData(k,V[k]());
-lsSet(KS,now());say(`同期しました ${now().replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,"$2/$3 $4:$5")}(取り込み ${res.merged}件)`);showCount();stats()}
-catch(e){if(!quiet)say("同期できません: "+(e.message||e))}finally{syncing=false}}
-$("#go_sync").onclick=()=>doSync(false);
+say(`同期しました ${now().replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,"$2/$3 $4:$5")}(取り込み ${res.merged}件)`);showCount();stats()}
+catch(e){say("同期できません: "+(e.message||e))}finally{syncing=false}}
+$("#go_sync").onclick=()=>doSync();
 $("#gcid").onchange=()=>{GAuth.setClientId($("#gcid").value.trim());$("#sync_msg").textContent="";syncBox()};
 
-(async function init(){loadRec();const p=pref();if(p.unit)$("#fl_unit").value=p.unit;if(p.blank)$("#fl_blank").value=p.blank;try{const[q,l,g,b,k,e]=await Promise.all([KQ,KL,KG,KB,KK,KE].map(loadData));if(e.v.length)setE(e.v);if(k.v.length||e.v.length)setK(k.v);if(q.v.length)setData(q.v,l.v);if(e.v.length)setK(S.raw.k);if(g.v.length)setG(g.v);if(b.v.length)setB(b.v);const d={q:q.ls||[],l:l.ls||[],g:g.ls||[],b:b.ls||[]};if(d.q.length||d.l.length||d.g.length||d.b.length)await putData(d,true)}catch(e){$("#imp_msg").textContent="保存できません: "+e.message}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}show(S.Q.length?"q":"imp");document.body.dataset.ready="1";syncBox();GAuth.preload();if(lsGet(KS)&&(GAuth.native()||GAuth.cached(["https://www.googleapis.com/auth/drive.file","https://www.googleapis.com/auth/drive.readonly"])))doSync(true)})();
+(async function init(){loadRec();const p=pref();if(p.unit)$("#fl_unit").value=p.unit;if(p.blank)$("#fl_blank").value=p.blank;try{const[q,l,g,b,k,e]=await Promise.all([KQ,KL,KG,KB,KK,KE].map(loadData));if(e.v.length)setE(e.v);if(k.v.length||e.v.length)setK(k.v);if(q.v.length)setData(q.v,l.v);if(e.v.length)setK(S.raw.k);if(g.v.length)setG(g.v);if(b.v.length)setB(b.v);const d={q:q.ls||[],l:l.ls||[],g:g.ls||[],b:b.ls||[]};if(d.q.length||d.l.length||d.g.length||d.b.length)await putData(d,true)}catch(e){$("#imp_msg").textContent="保存できません: "+e.message}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}show(S.Q.length?"q":"imp");document.body.dataset.ready="1";syncBox();GAuth.preload()})();
 </script></body></html>
