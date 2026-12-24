@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>tanto_tool 202612242355</title>
+<title>tanto_tool 202612250030</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#223344">
 <style>
 *{box-sizing:border-box}
@@ -67,6 +67,22 @@ btns:(id,opts,val)=>opts.map(o=>Btn.html(o.t,{kind:"raw",cls:val==o.v?"on":"",at
 bind(root,fn){root.querySelectorAll(".ox button[data-v]").forEach(b=>b.onclick=()=>fn(b.dataset.l,b.dataset.v))}};
 </script>
 <!-- /part:Choice -->
+<!-- part:Imp v202612250030 needs:Ui・Btn -->
+<style>
+.imp{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:8px 0 2px;font-size:13px;color:#666}
+.imp button{min-width:44px;min-height:40px;border:1px solid #889;background:#fff;border-radius:6px;font-size:16px;color:#222}
+.imp button.on{background:#336;color:#fff}.imp button.on.p{background:#dde;color:#336;border-style:dashed}
+</style>
+<script>
+/* 重要度の印と 1・2・3 のボタン。Imp.on(fn) を1回呼ぶと、どこに描いたボタンでも fn(記述ID, 値) が動く */
+window.Imp={
+inner:(id,v,p)=>"重要度 "+["1","2","3"].map(n=>Btn.html(n,{kind:"raw",cls:v==n?(p?"on p":"on"):"",attr:`data-iv="${n}" aria-pressed="${v==n}"`})).join("")+(v&&p?'<span class="wn">暫定</span>':""),
+html:(id,v,p)=>`<div class="imp" data-imp="${Ui.esc(id)}">${Imp.inner(id,v,p)}</div>`,
+text:(v,p)=>v?`<span class="mu">重要度${v}${p?"(暫定)":""}</span>`:"",
+redraw(id,v,p){document.querySelectorAll("[data-imp]").forEach(e=>{if(e.dataset.imp==id)e.innerHTML=Imp.inner(id,v,p)})},
+on(fn){document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-iv]");if(b)fn(b.closest("[data-imp]").dataset.imp,b.dataset.iv)})}};
+</script>
+<!-- /part:Imp -->
 <!-- part:KEdit v202612242355 needs:Ui・Btn -->
 <style>
 .ke textarea{width:100%;min-height:96px;padding:8px;font:15px/1.6 inherit;border:1px solid #ccd;border-radius:6px}
@@ -327,8 +343,8 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;z-index:9;height:v
 #ver{bottom:calc(3px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
 </style>
 <!-- /part:SafeArea -->
-<div id="ver">202612242355</div>
-<nav id="nav"><button data-s="imp">取り込み</button><button data-s="q">出題</button><button data-s="wr">間違い</button><button data-s="ex">書き出し</button></nav>
+<div id="ver">202612250030</div>
+<nav id="nav"><button data-s="imp">取り込み</button><button data-s="q">出題</button><button data-s="wr">一覧</button><button data-s="ex">書き出し</button></nav>
 
 <section id="s_imp"><div class="card">
 <div class="row"><span data-btn="go_sync">ドライブと同期</span><span id="sync_msg" class="mu"></span></div>
@@ -343,14 +359,14 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;z-index:9;height:v
 <div class="card" id="flt">
 <div class="row"><select id="fl_subj"></select><select id="fl_year"></select><select id="fl_field"></select><select id="fl_topic"></select>
 <select id="fl_mode"><option value="all">全部</option><option value="new">未回答</option><option value="wrong">間違えた</option><option value="warn">⚠だけ</option></select></div>
-<div class="row"><select id="fl_unit"><option value="l">肢別</option><option value="q">問別</option></select><select id="fl_blank"><option value="k">空欄: 知識単位</option><option value="c">空欄: 組合せ</option></select></div>
+<div class="row"><select id="fl_unit"><option value="l">肢別</option><option value="q">問別</option></select><select id="fl_blank"><option value="k">空欄: 知識単位</option><option value="c">空欄: 組合せ</option></select><select id="fl_imp"><option value="">重要度</option><option value="1">重要度1</option><option value="2">重要度2</option><option value="3">重要度3</option><option value="0">重要度なし</option></select><select id="fl_sort"><option value="">年度順</option><option value="i">重要度順</option></select></div>
 <div class="row"><label><input type="checkbox" id="sw_show" checked> ⚠の問も出す</label><label><input type="checkbox" id="sw_stat"> ⚠を集計・Ankiに含める</label><label><input type="checkbox" id="sw_shuf"> 順不同</label></div>
 <div class="row"><span data-btn="go_start">開始</span><span id="stat" class="mu"></span></div>
 </div>
 <div id="qbox"></div>
 </section>
 
-<section id="s_wr"><div class="card"><div class="row"><span data-btn="go_wrq">間違えたものを出題</span><span id="wr_n" class="mu"></span></div></div><div id="wr_list"></div></section>
+<section id="s_wr"><div class="card"><div class="row"><select id="wr_src"><option value="wrong">間違い</option><option value="all">全部の記述</option></select><select id="wr_subj"></select><select id="wr_imp"><option value="">重要度</option><option value="1">重要度1</option><option value="2">重要度2</option><option value="3">重要度3</option><option value="0">重要度なし</option></select><select id="wr_sort"><option value="">年度順</option><option value="i">重要度順</option></select></div><div class="row"><span data-btn="go_wrq">間違えたものを出題</span><span id="wr_n" class="mu"></span></div></div><div id="wr_list"></div></section>
 
 <section id="s_ex"><div class="card">
 <div class="row"><span data-btn="go_all">全データを書き出す</span></div>
@@ -361,14 +377,14 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;z-index:9;height:v
 <div id="inkbar"></div>
 
 <script>
-const VER="202612242355";
+const VER="202612250030";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=Ui.esc;
-$("#picks").innerHTML=[["問 CSV","f_q"],["肢 CSV","f_l"],["根拠 CSV","f_g"],["空欄 CSV","f_b"],["記述 CSV","f_k"],["記録 CSV","f_r"]].map(([l,i])=>Pick.html(l,i,".csv,text/csv",true)).join("")+Pick.html("全データ","f_all",".json,application/json");
+$("#picks").innerHTML=[["問 CSV","f_q"],["肢 CSV","f_l"],["根拠 CSV","f_g"],["空欄 CSV","f_b"],["記述 CSV","f_k"],["重要度 CSV","f_i"],["記録 CSV","f_r"]].map(([l,i])=>Pick.html(l,i,".csv,text/csv",true)).join("")+Pick.html("全データ","f_all",".json,application/json");
 $("#inkbar").innerHTML=[["赤","pr"],["青","pb"],["黄▮","my"],["青▮","mb"],["消","er"]].map(([l,t])=>Btn.html(l,{kind:"raw",cls:"tl c-"+t,attr:`data-t="${t}"`})).join("")+Btn.html("↶",{kind:"raw",cls:"tl",id:"ink_undo"})+Btn.html("全消",{kind:"raw",cls:"tl",id:"ink_clr"})+Btn.html("描く",{kind:"raw",id:"ink_tg"});
 Btn.mount(document.body);
-const S={raw:{q:[],l:[],g:[],b:[],k:[]},E:{},P:{},K:{},kById:{},skip:{},G:{},Q:[],L:[],B:{},bById:{},byQ:{},qById:{},rec:[],list:[],i:0,ans:{},graded:false,cnt:"",lastRes:null};
-const KEY="tanto_rec_v1",KQ="tanto_q_v1",KL="tanto_l_v1",KG="tanto_g_v1",KB="tanto_b_v1",KK="tanto_k_v1",KE="tanto_e_v1",KD="tanto_dver_v1",KP="tanto_pref_v1",KI="tanto_ink_v1";
+const S={raw:{q:[],l:[],g:[],b:[],k:[],i:{ver:"",m:{}}},E:{},I:{},J:{},P:{},K:{},kById:{},skip:{},G:{},Q:[],L:[],B:{},bById:{},byQ:{},qById:{},rec:[],list:[],i:0,ans:{},graded:false,cnt:"",lastRes:null};
+const KEY="tanto_rec_v1",KQ="tanto_q_v1",KL="tanto_l_v1",KG="tanto_g_v1",KB="tanto_b_v1",KK="tanto_k_v1",KE="tanto_e_v1",KI1="tanto_i_v1",KJ="tanto_j_v1",KD="tanto_dver_v1",KP="tanto_pref_v1",KI="tanto_ink_v1";
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 let DBP=null;
@@ -396,6 +412,19 @@ Object.values(S.E).forEach(e=>{if(!e.items)return;const qid=e.問ID,p=pre[qid]!=
 Object.values(S.K).forEach(a=>a.forEach(k=>S.kById[k.記述ID]=k))}
 function setE(list){S.E={};list.forEach(e=>{if(e&&e.問ID)S.E[e.問ID]=e});setK(S.raw.k)}
 function mergeE(list){let n=0;list.forEach(e=>{if(e&&e.問ID&&(!S.E[e.問ID]||e.mt>S.E[e.問ID].mt)){S.E[e.問ID]=e;n++}});if(n)setK(S.raw.k);return n}
+/* 重要度: S.I=取り込んだ暫定の値(版つき)、S.J=自分で付けた値(押した時刻つき。取り込み直しても残る) */
+function setI(o){S.raw.i=o&&o.m?o:{ver:"",m:{}};S.I=S.raw.i.m}
+function setJ(list){S.J={};list.forEach(j=>{if(j&&j.id)S.J[j.id]=j})}
+function mergeJ(list){let n=0;list.forEach(j=>{if(j&&j.id&&(!S.J[j.id]||j.mt>S.J[j.id].mt)){S.J[j.id]=j;n++}});return n}
+const jList=()=>Object.values(S.J).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+function impOf(id){const j=S.J[id];return String((j&&j.v)||S.I[id]||"")}
+function impP(id){const j=S.J[id];return!(j&&j.v)}
+function impQ(qid){const a=(S.K[qid]?S.K[qid].map(k=>k.記述ID):(S.byQ[qid]||[]).map(l=>l.肢ID)).map(impOf).filter(Boolean).sort();return a[0]||""}
+function impU(u){return u.t=="k"?impOf(u.k.記述ID):u.t=="l"?impOf(u.l.肢ID):impQ(u.q.問ID)}
+function impBox(id){return Imp.html(id,impOf(id),impP(id))}
+function impFil(a,f,by,val){const r=f?a.filter(x=>(val(x)||"0")==f):a.slice();return by=="i"?r.map((x,i)=>[val(x)||"9",i,x]).sort((p,q)=>p[0]<q[0]?-1:p[0]>q[0]?1:p[1]-q[1]).map(x=>x[2]):r}
+async function tapImp(id,v){const j=S.J[id],back=j&&j.v==v;S.J[id]={id,v:back?"":v,mt:Date.now()};Imp.redraw(id,impOf(id),impP(id));await saveData(KJ,jList())}
+Imp.on(tapImp);
 function isNum(qid){const k=(S.K[qid]||[])[0];return!!k&&k.型=="番号"&&!S.P[qid]}
 function kOpts(k){if(k.型=="番号")return String(k.選択肢||"").split(/\r?\n/).filter(Boolean).map(t=>({v:t.split(" ")[0],t}));return(KOPT[k.型]||KOPT["正誤"]).map(x=>({v:x,t:x}))}
 function kText(k,v){if(!v)return"未回答";const o=kOpts(k).find(o=>o.v==v);return o?o.t:v}
@@ -405,7 +434,7 @@ function pMark(k){return k.暫定?` <span class="wn">暫定(Claude の推定)${k
 function pNote(k){return k.暫定?`<div class="mu">公式に記述ごとの正解がないため、分け方と正誤は推定です。</div>`:""}
 function loadRec(){try{S.rec=JSON.parse(lsGet(KEY)||"[]")}catch(e){S.rec=[]}}
 function saveRec(){lsSet(KEY,JSON.stringify(S.rec))}
-function fillFilters(){const u=k=>[...new Set(S.Q.map(q=>q[k]).filter(Boolean))];const f=(id,a,all)=>{$(id).innerHTML='<option value="">'+all+'</option>'+a.map(x=>'<option>'+esc(x)+'</option>').join("")};f("#fl_subj",u("科目"),"科目");f("#fl_year",u("年度"),"年度");f("#fl_field",u("分野"),"分野");fillTopic()}
+function fillFilters(){const u=k=>[...new Set(S.Q.map(q=>q[k]).filter(Boolean))];const f=(id,a,all)=>{$(id).innerHTML='<option value="">'+all+'</option>'+a.map(x=>'<option>'+esc(x)+'</option>').join("")};f("#fl_subj",u("科目"),"科目");f("#wr_subj",u("科目"),"科目");f("#fl_year",u("年度"),"年度");f("#fl_field",u("分野"),"分野");fillTopic()}
 function fillTopic(){const fv=$("#fl_field").value,sv=$("#fl_subj").value,cur=$("#fl_topic").value;const a=[...new Set(S.Q.filter(q=>(!fv||q.分野==fv)&&(!sv||q.科目==sv)).map(q=>q.論点).filter(Boolean))];$("#fl_topic").innerHTML='<option value="">論点</option>'+a.map(x=>'<option>'+esc(x)+'</option>').join("");if(a.includes(cur))$("#fl_topic").value=cur}
 
 function latest(){const m={};S.rec.forEach(r=>{if(r.res)m[r.lid]=r});return m}
@@ -423,7 +452,7 @@ function ansSet(q){return new Set((norm(q.正解).match(/\d/g)||[]))}
 function filteredQ(){const a=S.Q.filter(q=>(!$("#fl_subj").value||q.科目==$("#fl_subj").value)&&(!$("#fl_year").value||q.年度==$("#fl_year").value)&&(!$("#fl_field").value||q.分野==$("#fl_field").value)&&(!$("#fl_topic").value||q.論点==$("#fl_topic").value));return a.filter(q=>{const ls=S.byQ[q.問ID]||[];if(ls.some(banned))return false;if(!$("#sw_show").checked&&warnQ(q.問ID))return false;return true})}
 function unitIds(u){if(u.t=="k")return[u.k.記述ID];if(u.t=="l")return[u.l.肢ID];if(u.t=="b")return[u.b.id];if(u.t=="bq")return S.B[u.q.問ID].map(b=>b.id);return[...new Set((S.byQ[u.q.問ID]||[]).map(l=>l.肢ID).concat((S.K[u.q.問ID]||[]).map(k=>k.記述ID)))]}
 function unitKey(u){return u.t=="k"?"k:"+u.k.記述ID:u.t=="l"?"l:"+u.l.肢ID:u.t=="b"?"b:"+u.b.id:"q:"+u.q.問ID}
-function buildUnits(){const byL=$("#fl_unit").value=="l",kn=$("#fl_blank").value=="k",U=[];filteredQ().forEach(q=>{if(isBlankQ(q)){if(!kn)U.push({t:"q",q});else if(byL)S.B[q.問ID].forEach(b=>U.push({t:"b",q,b}));else U.push({t:"bq",q})}else if(byL){if(S.K[q.問ID])S.K[q.問ID].forEach(k=>U.push({t:"k",q,k}));else if(!S.skip[q.問ID])(S.byQ[q.問ID]||[]).forEach(l=>U.push({t:"l",q,l}))}else U.push({t:"q",q})});const lt=latest(),mode=$("#fl_mode").value;let r=U.filter(u=>{const ids=unitIds(u);if(mode=="new")return!ids.some(id=>lt[id]);if(mode=="wrong"&&u.t=="k"&&!lt[ids[0]])return(S.byQ[u.q.問ID]||[]).some(l=>lt[l.肢ID]&&lt[l.肢ID].res=="×");if(mode=="wrong")return ids.some(id=>lt[id]&&lt[id].res=="×");if(mode=="warn")return u.t=="k"?!!kWarn(u.k):u.t=="l"?!!revOf(u.l):warnQ(u.q.問ID);return true});if($("#sw_shuf").checked)r.sort(()=>Math.random()-.5);return r}
+function buildUnits(){const byL=$("#fl_unit").value=="l",kn=$("#fl_blank").value=="k",U=[];filteredQ().forEach(q=>{if(isBlankQ(q)){if(!kn)U.push({t:"q",q});else if(byL)S.B[q.問ID].forEach(b=>U.push({t:"b",q,b}));else U.push({t:"bq",q})}else if(byL){if(S.K[q.問ID])S.K[q.問ID].forEach(k=>U.push({t:"k",q,k}));else if(!S.skip[q.問ID])(S.byQ[q.問ID]||[]).forEach(l=>U.push({t:"l",q,l}))}else U.push({t:"q",q})});const lt=latest(),mode=$("#fl_mode").value;let r=U.filter(u=>{const ids=unitIds(u);if(mode=="new")return!ids.some(id=>lt[id]);if(mode=="wrong"&&u.t=="k"&&!lt[ids[0]])return(S.byQ[u.q.問ID]||[]).some(l=>lt[l.肢ID]&&lt[l.肢ID].res=="×");if(mode=="wrong")return ids.some(id=>lt[id]&&lt[id].res=="×");if(mode=="warn")return u.t=="k"?!!kWarn(u.k):u.t=="l"?!!revOf(u.l):warnQ(u.q.問ID);return true});if($("#sw_shuf").checked)r.sort(()=>Math.random()-.5);return impFil(r,$("#fl_imp").value,$("#fl_sort").value,impU)}
 function allIds(){return S.L.map(l=>({id:l.肢ID,warn:!!revOf(l)})).concat(Object.values(S.kById).filter(k=>k.型!="番号"||S.P[k.問ID]).map(k=>({id:k.記述ID,warn:!!kWarn(k),p:!!k.暫定}))).concat(Object.keys(S.bById).map(id=>({id,warn:false})))}
 function stats(){const lt=latest(),st=$("#sw_stat").checked;const c=[[0,0],[0,0]];allIds().forEach(x=>{const r=lt[x.id];if(!r)return;if(!st&&x.warn)return;const a=c[x.p?1:0];if(r.res=="○"){a[0]++;a[1]++}else if(r.res=="×")a[1]++});const f=(t,a)=>a[1]?`${t} ${Math.round(a[0]*100/a[1])}%(${a[0]}/${a[1]})`:"";$("#stat").textContent=[f("正答率",c[0]),f("暫定",c[1])].filter(Boolean).join(" ・ ")}
 
@@ -441,10 +470,10 @@ if(d.g.length){const g=add?mergeById(S.raw.g,d.g,gid):d.g;setG(g);await saveData
 if(d.b.length){const b=add?mergeByQ(S.raw.b,d.b):d.b;setB(b);await saveData(KB,b)}
 if(d.k&&d.k.length){const k=add?mergeByQ(S.raw.k,d.k):d.k;setK(k);await saveData(KK,k)}}
 async function readCSVs(id,need){let out=[];for(const f of await Pick.read(id.slice(1))){const o=toObjs(parseCSV(f.text));if(o.length&&!need.every(k=>k in o[0]))throw new Error(f.name+" に "+need[0]+" の列がありません");out=out.concat(o)}return out}
-$("#go_imp").onclick=async()=>{try{$("#imp_msg").textContent="読み込み中";const add=$("#sw_add").checked;const d={q:await readCSVs("#f_q",["問ID","設問文"]),l:await readCSVs("#f_l",["肢ID"]),g:await readCSVs("#f_g",["根拠"]),b:await readCSVs("#f_b",["空欄ID"]),k:await readCSVs("#f_k",["記述ID"])};const R=(await readCSVs("#f_r",["日時"])).map(x=>({t:x.日時,lid:x.肢ID,mine:x["自分の○×"],res:x.結果,flag:x.要確認,decl:x.自己申告の正誤,memo:x.メモ,old:x["⚠改正で古い"],qid:x.問ID}));const fa=(await Pick.read("f_all"))[0];if(fa){const j=JSON.parse(fa.text.replace(/^\uFEFF/,""));if(j.app!="tanto")throw new Error("全データのファイルではありません");await putData({q:j.q||[],l:j.l||[],g:j.g||[],b:j.b||[],k:j.k||[]},add);if((j.q||[]).length)lsSet(KD,String(j.dver||j.ver||""));if(mergeE(j.e||[]))await saveData(KE,Object.values(S.E));addRec(j.rec||[])}await putData(d,add);if(d.q.length||d.l.length||d.k.length)lsSet(KD,now());addRec(R);Pick.clear(["f_q","f_l","f_g","f_b","f_k","f_r","f_all"]);showCount()}catch(e){$("#imp_msg").textContent="読み込めません: "+e.message}};
-function showCount(){$("#imp_msg").textContent=`問${S.Q.length} 肢${S.L.length} 根拠${Object.keys(S.G).length} 空欄${Object.keys(S.bById).length} 記述${Object.keys(S.kById).length} 記録${S.rec.length}`}
+$("#go_imp").onclick=async()=>{try{$("#imp_msg").textContent="読み込み中";const add=$("#sw_add").checked;const d={q:await readCSVs("#f_q",["問ID","設問文"]),l:await readCSVs("#f_l",["肢ID"]),g:await readCSVs("#f_g",["根拠"]),b:await readCSVs("#f_b",["空欄ID"]),k:await readCSVs("#f_k",["本文","記述ID"])};const im={};(await readCSVs("#f_i",["重要度","記述ID"])).forEach(x=>{const v=norm(x.重要度).trim();if(x.記述ID&&/^[123]$/.test(v))im[x.記述ID]=v});const R=(await readCSVs("#f_r",["日時"])).map(x=>({t:x.日時,lid:x.肢ID,mine:x["自分の○×"],res:x.結果,flag:x.要確認,decl:x.自己申告の正誤,memo:x.メモ,old:x["⚠改正で古い"],qid:x.問ID}));const fa=(await Pick.read("f_all"))[0];if(fa){const j=JSON.parse(fa.text.replace(/^\uFEFF/,""));if(j.app!="tanto")throw new Error("全データのファイルではありません");await putData({q:j.q||[],l:j.l||[],g:j.g||[],b:j.b||[],k:j.k||[]},add);if((j.q||[]).length)lsSet(KD,String(j.dver||j.ver||""));if(mergeE(j.e||[]))await saveData(KE,Object.values(S.E));if(j.i&&j.i.m&&Object.keys(j.i.m).length){setI(j.i);await saveData(KI1,S.raw.i)}if(mergeJ(j.j||[]))await saveData(KJ,jList());addRec(j.rec||[])}await putData(d,add);if(Object.keys(im).length){setI({ver:now(),m:add?Object.assign({},S.I,im):im});await saveData(KI1,S.raw.i)}if(d.q.length||d.l.length||d.k.length)lsSet(KD,now());addRec(R);Pick.clear(["f_q","f_l","f_g","f_b","f_k","f_i","f_r","f_all"]);showCount()}catch(e){$("#imp_msg").textContent="読み込めません: "+e.message}};
+function showCount(){$("#imp_msg").textContent=`問${S.Q.length} 肢${S.L.length} 根拠${Object.keys(S.G).length} 空欄${Object.keys(S.bById).length} 記述${Object.keys(S.kById).length} 重要度${Object.keys(S.I).length} 記録${S.rec.length}`}
 const eList=()=>Object.values(S.E).sort((a,b)=>String(a.問ID).localeCompare(String(b.問ID)));
-const allData=()=>({app:"tanto",ver:VER,dver:lsGet(KD)||"",q:S.raw.q,l:S.raw.l,g:S.raw.g,b:S.raw.b,k:S.raw.k,e:eList(),rec:S.rec});
+const allData=()=>({app:"tanto",ver:VER,dver:lsGet(KD)||"",q:S.raw.q,l:S.raw.l,g:S.raw.g,b:S.raw.b,k:S.raw.k,e:eList(),i:S.raw.i,j:jList(),rec:S.rec});
 $("#go_all").onclick=()=>saveFile("tanto_all_"+now()+".json",JSON.stringify(allData()),"application/json");
 
 $("#go_start").onclick=()=>{S.list=buildUnits();S.i=0;resetAns();renderQ();stats()};
@@ -457,8 +486,8 @@ function kHtml(k){const a=S.ans[k.記述ID]||"",w=kWarn(k);return`<div class="ox
 function navHtml(){return`<div class="row">${Btn.html("採点",{id:"go_grade"})}${Btn.html("前へ",{kind:"sub",id:"go_prev"})}${Btn.html("次へ",{kind:"sub",id:"go_next"})}</div><div id="res"></div>`}
 function renderQ(){const box=$("#qbox");if(!S.list.length){box.innerHTML='<div class="card mu">出題なし</div>';INK.key(null);return}const u=S.list[S.i],q=u.q;
 let h=`<div class="card"><div class="mu">${S.i+1}/${S.list.length} ${esc(qLabel(q))} ${warnQ(q.問ID)?'<span class="wn">⚠</span>':""}</div><div class="q">${esc(u.t=="k"?u.k.前文:q.設問文)}</div></div><div class="card">`;
-if(u.t=="k"){h+=kHtml(u.k)+(S.P[q.問ID]?`<div class="row">${Btn.html("直す",{kind:"sub",id:"go_edit"})}</div>`:"")}
-else if(u.t=="l"){const l=u.l,a=S.ans[l.肢ID]||"";h+=`<div class="ox"><div class="q"><b>${esc(l.肢記号)}</b> ${esc(l.肢本文)}${wBadge(l)}</div>${Choice.btns(l.肢ID,OX,a)}</div>`}
+if(u.t=="k"){h+=kHtml(u.k)+impBox(u.k.記述ID)+(S.P[q.問ID]?`<div class="row">${Btn.html("直す",{kind:"sub",id:"go_edit"})}</div>`:"")}
+else if(u.t=="l"){const l=u.l,a=S.ans[l.肢ID]||"";h+=`<div class="ox"><div class="q"><b>${esc(l.肢記号)}</b> ${esc(l.肢本文)}${wBadge(l)}</div>${Choice.btns(l.肢ID,OX,a)}</div>`+impBox(l.肢ID)}
 else if(u.t=="b"){h+=`<div><b>空欄${esc(u.b.no)}</b></div>`+chHtml(u.b,"bk",S.ans[u.b.id])}
 else if(u.t=="bq"){S.B[q.問ID].forEach(b=>{h+=`<div class="bl"><b>${esc(b.no)}</b> <select data-b="${esc(b.id)}"><option value=""></option>${b.ch.map(c=>`<option value="${esc(c.k)}" ${S.ans[b.id]==c.k?"selected":""}>${esc(c.k)} ${esc(c.w)}</option>`).join("")}</select></div>`})}
 else if(kind(q)=="num"){h+=S.K[q.問ID].map(kHtml).join("<hr>")}
@@ -502,8 +531,8 @@ function fbCopy(t){const a=document.createElement("textarea");a.value=t;a.classN
 function aiGo(t){copyTxt(t);window.open("https://claude.ai/new","_blank")}
 function limbRes(r,i,q,k){const l=r.l,rv=revOf(l);let h=`<div class="card"><b>${esc(l.肢記号)}</b> ${esc(l.肢本文)} <span class="${r.res=="○"?"ok":r.res=="×"?"ng":"mu"}">${r.res||"-"}</span> <span class="mu">${esc(l.肢の正誤)}</span>${rv?` <span class="wn">⚠${esc(rv)}</span>`:""}${gOf(l.肢ID)?`<div class="q">${esc(gOf(l.肢ID))}</div>`:""}<div class="mu">${esc(l.正誤の根拠)}</div>`;
 if((k=="ox"||k=="cnt"||k=="l")&&(!r.tr.v||r.tr.k=="推定"||/不明/.test(l.肢の正誤))){h+=`<div class="row">申告 <select data-d="${esc(l.肢ID)}"><option value=""></option><option value="正" ${declOf(l.肢ID)=="正"?"selected":""}>正</option><option value="誤" ${declOf(l.肢ID)=="誤"?"selected":""}>誤</option></select></div>`}
-return h+`<div class="row">${Btn.html("⚠改正で古い",{kind:"warn",attr:`data-old="${esc(l.肢ID)}"`})}${Btn.html("AIに質問",{kind:"sub",attr:`data-ai="${i}"`})}</div></div>`}
-function kRes(r,i){const k=r.k,w=kWarn(k),g=gOf(k.記述ID);return`<div class="card"><b>${esc(k.記号)}</b> ${esc(k.本文)}${pMark(k)} <span class="${r.res=="○"?"ok":r.res=="×"?"ng":"mu"}">${r.res||"-"}</span> <span class="mu">正解: ${esc(kText(k,k.正解))}</span>${w?` <span class="wn">⚠${esc(w)}</span>`:""}${g?`<div class="q">${esc(g)}</div>`:""}<div class="row">${Btn.html("⚠改正で古い",{kind:"warn",attr:`data-old="${esc(k.記述ID)}"`})}${Btn.html("AIに質問",{kind:"sub",attr:`data-aik="${i}"`})}</div></div>`}
+return h+(k!="l"&&!S.K[q.問ID]&&!isBlankQ(q)?impBox(l.肢ID):"")+`<div class="row">${Btn.html("⚠改正で古い",{kind:"warn",attr:`data-old="${esc(l.肢ID)}"`})}${Btn.html("AIに質問",{kind:"sub",attr:`data-ai="${i}"`})}</div></div>`}
+function kRes(r,i){const k=r.k,w=kWarn(k),g=gOf(k.記述ID);return`<div class="card"><b>${esc(k.記号)}</b> ${esc(k.本文)}${pMark(k)} <span class="${r.res=="○"?"ok":r.res=="×"?"ng":"mu"}">${r.res||"-"}</span> <span class="mu">正解: ${esc(kText(k,k.正解))}</span>${w?` <span class="wn">⚠${esc(w)}</span>`:""}${g?`<div class="q">${esc(g)}</div>`:""}${S.lastRes&&S.lastRes.u.t=="q"?impBox(k.記述ID):""}<div class="row">${Btn.html("⚠改正で古い",{kind:"warn",attr:`data-old="${esc(k.記述ID)}"`})}${Btn.html("AIに質問",{kind:"sub",attr:`data-aik="${i}"`})}</div></div>`}
 function renderRes(){const {u,rows,ok}=S.lastRes,q=u.q;let h="";
 if(u.t=="b"||u.t=="bq"){h=`<div class="card"><b class="${ok?"ok":"ng"}">${ok?"正解":"不正解"}</b></div>`;rows.forEach(r=>{const c=r.b.ch.find(x=>x.k==r.mine);h+=`<div class="card"><b>${esc(r.b.no)}</b> <span class="${r.res=="○"?"ok":"ng"}">${r.res}</span> ${esc(r.b.ans)} ${esc(r.b.word)}${r.res!="○"&&r.mine?`<div class="mu">選んだもの: ${esc(r.mine)} ${esc(c?c.w:"")}</div>`:""}<div class="row">${Btn.html("AIに質問",{kind:"sub",attr:`data-aib="${rows.indexOf(r)}"`})}</div></div>`});h+=`<div class="row">${Btn.html("⚠改正で古い",{kind:"warn",attr:'data-oldq="1"'})}</div>`;if(gOf(q.問ID))h+=`<div class="card q">${esc(gOf(q.問ID))}</div>`}
 else if(u.t=="k"){h=kRes(rows[0],0)+`<div class="card"><span class="mu">問の答え ${esc(q.正解)}</span>${gOf(q.問ID)?`<div class="q">${esc(gOf(q.問ID))}</div>`:""}</div>`}
@@ -520,8 +549,13 @@ $$("#res [data-aiq]").forEach(b=>b.onclick=()=>aiGo(aiQ(q,rows)));
 stats();INK.fit()}
 
 function wrongItems(){const lt=latest(),st=$("#sw_stat").checked;const L=S.L.filter(l=>lt[l.肢ID]&&lt[l.肢ID].res=="×"&&!S.K[l.問ID]&&!banned(l)&&(st||!revOf(l))).map(l=>({l}));const bad=qid=>(S.byQ[qid]||[]).some(banned);const Kw=Object.values(S.kById).filter(k=>lt[k.記述ID]&&lt[k.記述ID].res=="×"&&!bad(k.問ID)&&(st||!kWarn(k))).map(k=>({k}));const Cq=Object.keys(S.K).filter(qid=>!isNum(qid)&&S.qById[qid]&&!bad(qid)&&(st||!warnQ(qid))&&(S.byQ[qid]||[]).some(l=>lt[l.肢ID]&&lt[l.肢ID].res=="×")).map(qid=>({cq:S.qById[qid]}));const B=Object.values(S.bById).filter(b=>lt[b.id]&&lt[b.id].res=="×").map(b=>({b}));return L.concat(Kw,Cq,B)}
-function renderWr(){const ws=wrongItems();$("#wr_n").textContent=ws.length+"件";$("#wr_list").innerHTML=ws.map(x=>{const head=q=>`<div class="mu">${esc(q.年度)} ${esc(q.科目)} 第${esc(q.問番号)}問 ${esc(q.論点)} ${esc(q.小分類||"")}</div>`;if(x.k){const k=x.k,q=S.qById[k.問ID]||{};return`<div class="card">${head(q)}<b>${esc(k.記号)}</b> ${esc(k.本文)}${pMark(k)} <span class="mu">正解: ${esc(kText(k,k.正解))}</span>${kWarn(k)?' <span class="wn">⚠</span>':""}${gOf(k.記述ID)?`<div class="q">${esc(gOf(k.記述ID))}</div>`:""}</div>`}if(x.cq){const q=x.cq;return`<div class="card">${head(q)}<b>問の答え ${esc(q.正解)}</b> <span class="mu">${S.K[q.問ID].map(k=>esc(k.記号+" "+k.正解)).join("、")}</span>${gOf(q.問ID)?`<div class="q">${esc(gOf(q.問ID))}</div>`:""}</div>`}if(x.b){const b=x.b,q=S.qById[b.qid]||{};return`<div class="card"><div class="mu">${esc(q.年度)} ${esc(q.科目)} 第${esc(q.問番号)}問 ${esc(q.論点)} ${esc(q.小分類||"")}</div><b>空欄${esc(b.no)}</b> ${esc(b.ans)} ${esc(b.word)}</div>`}const l=x.l,q=S.qById[l.問ID]||{};return`<div class="card"><div class="mu">${esc(q.年度)} ${esc(q.科目)} 第${esc(q.問番号)}問 ${esc(q.論点)} ${esc(q.小分類||"")}</div><b>${esc(l.肢記号)}</b> ${esc(l.肢本文)} <span class="mu">${esc(l.肢の正誤)}</span>${revOf(l)?' <span class="wn">⚠</span>':""}${gOf(l.肢ID)?`<div class="q">${esc(gOf(l.肢ID))}</div>`:""}<div class="mu">${esc(l.正誤の根拠)}</div></div>`}).join("")}
-$("#go_wrq").onclick=()=>{$("#fl_mode").value="wrong";show("q");$("#go_start").click()};
+function allItems(){const o=[];S.Q.forEach(q=>{if(S.K[q.問ID])S.K[q.問ID].forEach(k=>o.push({k}));else if(!S.skip[q.問ID]&&!isBlankQ(q))(S.byQ[q.問ID]||[]).forEach(l=>o.push({l}))});return o}
+const itemQ=x=>x.cq||S.qById[x.k?x.k.問ID:x.b?x.b.qid:x.l.問ID]||{};
+const itemImp=x=>x.k?impOf(x.k.記述ID):x.l?impOf(x.l.肢ID):impQ(itemQ(x).問ID);
+let wrMax=100;
+function renderWr(){const all=$("#wr_src").value=="all",sj=$("#wr_subj").value;const full=impFil((all?allItems():wrongItems()).filter(x=>!sj||itemQ(x).科目==sj),$("#wr_imp").value,$("#wr_sort").value,itemImp),ws=all?full.slice(0,wrMax):full;$("#wr_n").textContent=full.length+"件";$("#wr_list").innerHTML=ws.map(x=>{const head=q=>`<div class="mu">${esc(q.年度)} ${esc(q.科目)} 第${esc(q.問番号)}問 ${esc(q.論点)} ${esc(q.小分類||"")}</div>`;if(x.k){const k=x.k,q=S.qById[k.問ID]||{};return`<div class="card">${head(q)}<b>${esc(k.記号)}</b> ${esc(k.本文)}${pMark(k)} <span class="mu">正解: ${esc(kText(k,k.正解))}</span>${kWarn(k)?' <span class="wn">⚠</span>':""}${gOf(k.記述ID)?`<div class="q">${esc(gOf(k.記述ID))}</div>`:""}${impBox(k.記述ID)}</div>`}if(x.cq){const q=x.cq;return`<div class="card">${head(q)}<b>問の答え ${esc(q.正解)}</b> <span class="mu">${S.K[q.問ID].map(k=>esc(k.記号+" "+k.正解)).join("、")}</span> ${Imp.text(impQ(q.問ID))}${gOf(q.問ID)?`<div class="q">${esc(gOf(q.問ID))}</div>`:""}</div>`}if(x.b){const b=x.b,q=S.qById[b.qid]||{};return`<div class="card"><div class="mu">${esc(q.年度)} ${esc(q.科目)} 第${esc(q.問番号)}問 ${esc(q.論点)} ${esc(q.小分類||"")}</div><b>空欄${esc(b.no)}</b> ${esc(b.ans)} ${esc(b.word)}</div>`}const l=x.l,q=S.qById[l.問ID]||{};return`<div class="card"><div class="mu">${esc(q.年度)} ${esc(q.科目)} 第${esc(q.問番号)}問 ${esc(q.論点)} ${esc(q.小分類||"")}</div><b>${esc(l.肢記号)}</b> ${esc(l.肢本文)} <span class="mu">${esc(l.肢の正誤)}</span>${revOf(l)?' <span class="wn">⚠</span>':""}${gOf(l.肢ID)?`<div class="q">${esc(gOf(l.肢ID))}</div>`:""}<div class="mu">${esc(l.正誤の根拠)}</div>${impBox(l.肢ID)}</div>`}).join("")+(ws.length<full.length?Btn.html("次の100件",{kind:"sub",id:"wr_more"}):"");const mo=$("#wr_more");if(mo)mo.onclick=()=>{wrMax+=100;renderWr()}}
+["wr_src","wr_subj","wr_imp","wr_sort"].forEach(i=>$("#"+i).onchange=()=>{wrMax=100;renderWr()});
+$("#go_wrq").onclick=()=>{$("#fl_mode").value="wrong";$("#fl_subj").value=$("#wr_subj").value;fillTopic();$("#fl_imp").value=$("#wr_imp").value;$("#fl_sort").value=$("#wr_sort").value;show("q");$("#go_start").click()};
 
 $("#go_rec").onclick=()=>dl("tanto_rec_"+now()+".csv",csvOut([["日時","肢ID","自分の○×","結果","要確認","自己申告の正誤","メモ","⚠改正で古い","問ID"]].concat(S.rec.map(r=>[r.t,r.lid,r.mine,r.res,r.flag,r.decl,r.memo,r.old,r.qid]))));
 $("#go_anki").onclick=()=>{const rows=[],br=s=>esc(s).replace(/\n/g,"<br>");wrongItems().forEach(x=>{if(x.k){const k=x.k,q=S.qById[k.問ID];if(!q)return;rows.push([`【${qLabel(q)}】<br>${br(k.前文)}<br><br><b>${esc(k.記号)}</b> ${br(k.本文)}${k.型=="番号"?"<br><br>"+br(k.選択肢):""}`,`${br(kText(k,k.正解))}${k.暫定?"<br>(暫定・Claude の推定"+(k.要確認?"、要確認":"")+")":""}<br>${gOf(k.記述ID)?br(gOf(k.記述ID))+"<br>":""}問の答え: ${esc(q.正解)}${gOf(q.問ID)?"<br>"+br(gOf(q.問ID)):""}<br>${esc(q.分野||"")} ${esc(q.論点)} ${esc(q.小分類||"")}`,`短答(${q.年度})(${q.科目})`]);return}if(x.cq){const q=x.cq;rows.push([`【${qLabel(q)}】<br>${br(q.設問文)}<br><br>${(S.byQ[q.問ID]||[]).map(l=>esc(l.肢記号)+" "+br(l.肢本文)).join("<br>")}`,`${esc(q.正解)}<br>${S.K[q.問ID].map(k=>esc(k.記号+" "+k.正解)).join("、")}${gOf(q.問ID)?"<br>"+br(gOf(q.問ID)):""}<br>${esc(q.分野||"")} ${esc(q.論点)} ${esc(q.小分類||"")}`,`短答(${q.年度})(${q.科目})`]);return}if(x.b){const b=x.b,q=S.qById[b.qid];if(!q)return;rows.push([`【${qLabel(q)}】<br>${br(q.設問文)}<br><br><b>空欄${esc(b.no)}</b> に入る語句は?`,`${esc(b.ans)} ${br(b.word)}${gOf(q.問ID)?"<br>"+br(gOf(q.問ID)):""}<br>${esc(q.分野||"")} ${esc(q.論点)} ${esc(q.小分類||"")}`,`短答(${q.年度})(${q.科目})`]);return}const l=x.l,q=S.qById[l.問ID];if(!q)return;rows.push([`【${qLabel(q)}】<br>${br(q.設問文)}<br><br><b>${esc(l.肢記号)}</b> ${br(l.肢本文)}`,`${esc(l.肢の正誤)}<br>${gOf(l.肢ID)?br(gOf(l.肢ID))+"<br>":""}${br(l.正誤の根拠)}<br>正解: ${esc(q.正解)}${gOf(q.問ID)?"<br>"+br(gOf(q.問ID)):""}<br>${esc(q.分野||"")} ${esc(q.論点)} ${esc(q.小分類||"")}`,`短答(${q.年度})(${q.科目})`])});dl("tanto_anki_"+now()+".csv","#separator:Comma\r\n#html:true\r\n#tags column:3\r\n"+csvOut(rows))};
@@ -554,21 +588,21 @@ return{key(nk){if(nk===k)return;persist();k=nk;strokes=nk&&store[nk]?JSON.parse(
 
 try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)&&!GAuth.native())navigator.serviceWorker.register("sw.js")}catch(e){}
 async function loadData(k){let v=null;try{v=await idbGet(k)}catch(e){}let ls=null;try{const t=lsGet(k);if(t)ls=JSON.parse(t)}catch(e){}return{v:v||[],ls}}
-/* ドライブ同期: tanto_sync フォルダの tanto_sync.json(全データの形)。問題データは版が新しい方、直した内容は直した時刻が新しい方、記録は両方を合わせる */
+/* ドライブ同期: tanto_sync フォルダの tanto_sync.json(全データの形)。問題データは版が新しい方、重要度の取り込み分も版が新しい方、直した内容と自分で付けた重要度は時刻が新しい方、記録は両方を合わせる */
 const SYNC={folder:"tanto_sync",file:"tanto_sync.json",backup:"tanto_sync_前回.json",app:"tanto"};
 let syncing=false;
 function syncApply(r,dirty){let n=0;const rv=String(r.dver||"");
 if((r.q||[]).length&&(!S.raw.q.length||rv>(lsGet(KD)||""))){setData(r.q,r.l||[]);dirty.add(KQ).add(KL);if((r.g||[]).length){setG(r.g);dirty.add(KG)}if((r.b||[]).length){setB(r.b);dirty.add(KB)}if((r.k||[]).length){setK(r.k);dirty.add(KK)}setK(S.raw.k);lsSet(KD,rv);n++}
-const m=mergeE(r.e||[]);if(m){dirty.add(KE);n+=m}const c=S.rec.length;addRec(r.rec||[]);return n+S.rec.length-c}
+const m=mergeE(r.e||[]);if(m){dirty.add(KE);n+=m}if(r.i&&r.i.m&&Object.keys(r.i.m).length&&String(r.i.ver||"")>String(S.raw.i.ver||"")){setI(r.i);dirty.add(KI1);n++}const mj=mergeJ(r.j||[]);if(mj){dirty.add(KJ);n+=mj}const c=S.rec.length;addRec(r.rec||[]);return n+S.rec.length-c}
 function syncBox(){Ui.show($("#gcid_box"),!GAuth.native()&&!GAuth.sharedId());if(document.activeElement!==$("#gcid"))$("#gcid").value=GAuth.ownId()}
 async function doSync(){if(syncing)return;const say=t=>$("#sync_msg").textContent=t;if(!GAuth.ok()){say("クライアント ID がありません");return}
 syncing=true;say("同期中");const dirty=new Set();
 try{const res=await DriveSync.sync({folder:SYNC.folder,file:SYNC.file,backup:SYNC.backup,app:SYNC.app,data:allData,apply:r=>syncApply(r,dirty)});
-const V={[KQ]:()=>S.raw.q,[KL]:()=>S.raw.l,[KG]:()=>S.raw.g,[KB]:()=>S.raw.b,[KK]:()=>S.raw.k,[KE]:eList};for(const k of dirty)await saveData(k,V[k]());
+const V={[KQ]:()=>S.raw.q,[KL]:()=>S.raw.l,[KG]:()=>S.raw.g,[KB]:()=>S.raw.b,[KK]:()=>S.raw.k,[KE]:eList,[KI1]:()=>S.raw.i,[KJ]:jList};for(const k of dirty)await saveData(k,V[k]());
 say(`同期しました ${now().replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,"$2/$3 $4:$5")}(取り込み ${res.merged}件)`);showCount();stats()}
 catch(e){say("同期できません: "+(e.message||e))}finally{syncing=false}}
 $("#go_sync").onclick=()=>doSync();
 $("#gcid").onchange=()=>{GAuth.setClientId($("#gcid").value.trim());$("#sync_msg").textContent="";syncBox()};
 
-(async function init(){loadRec();const p=pref();if(p.unit)$("#fl_unit").value=p.unit;if(p.blank)$("#fl_blank").value=p.blank;try{const[q,l,g,b,k,e]=await Promise.all([KQ,KL,KG,KB,KK,KE].map(loadData));if(e.v.length)setE(e.v);if(k.v.length||e.v.length)setK(k.v);if(q.v.length)setData(q.v,l.v);if(e.v.length)setK(S.raw.k);if(g.v.length)setG(g.v);if(b.v.length)setB(b.v);const d={q:q.ls||[],l:l.ls||[],g:g.ls||[],b:b.ls||[]};if(d.q.length||d.l.length||d.g.length||d.b.length)await putData(d,true)}catch(e){$("#imp_msg").textContent="保存できません: "+e.message}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}show(S.Q.length?"q":"imp");document.body.dataset.ready="1";syncBox();GAuth.preload()})();
+(async function init(){loadRec();const p=pref();if(p.unit)$("#fl_unit").value=p.unit;if(p.blank)$("#fl_blank").value=p.blank;try{const[q,l,g,b,k,e]=await Promise.all([KQ,KL,KG,KB,KK,KE].map(loadData));if(e.v.length)setE(e.v);if(k.v.length||e.v.length)setK(k.v);if(q.v.length)setData(q.v,l.v);if(e.v.length)setK(S.raw.k);const ii=await loadData(KI1),jj=await loadData(KJ);setI(ii.v.m?ii.v:ii.ls);setJ(jj.v.length?jj.v:jj.ls||[]);if(g.v.length)setG(g.v);if(b.v.length)setB(b.v);const d={q:q.ls||[],l:l.ls||[],g:g.ls||[],b:b.ls||[]};if(d.q.length||d.l.length||d.g.length||d.b.length)await putData(d,true)}catch(e){$("#imp_msg").textContent="保存できません: "+e.message}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}show(S.Q.length?"q":"imp");document.body.dataset.ready="1";syncBox();GAuth.preload()})();
 </script></body></html>
