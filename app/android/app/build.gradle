@@ -1,0 +1,71 @@
+apply plugin: 'com.android.application'
+
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+def junitVersion = rootProject.ext.junitVersion
+def androidxJunitVersion = rootProject.ext.androidxJunitVersion
+def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
+
+android {
+    namespace = "com.gitwallaby.tanto"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.gitwallaby.tanto"
+        minSdkVersion rootProject.ext.minSdkVersion
+        // Actions が -PtaVersionCode(実行番号)と -PtaVersionName(アプリの版 YYYYMMDDhhmm)を渡す
+        versionCode((project.findProperty("taVersionCode") ?: "1").toString().toInteger())
+        versionName((project.findProperty("taVersionName") ?: "1.0").toString())
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    // 署名: 固定の鍵(GitHub の Secrets)が用意されていればそれで署名する。無ければ仮の鍵(デバッグ)で作る。
+    // 鍵・パスワードは、この設定ファイルにも他のどこにも書かない(Actions の環境の値だけを読む)。
+    def taKsPath = System.getenv("TA_KEYSTORE_PATH")
+    signingConfigs {
+        taRelease {
+            if (taKsPath) {
+                storeFile = file(taKsPath)
+                storeType = "pkcs12"
+                storePassword = System.getenv("TA_KEYSTORE_PASSWORD")
+                keyAlias = "tanto"
+                keyPassword = System.getenv("TA_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            // 文字の縮小(minify)は、プラグインの呼び出しが壊れるのを避けるため使わない
+            minifyEnabled false
+            signingConfig = (taKsPath ? signingConfigs.taRelease : signingConfigs.debug)
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    // アプリの中での Google ドライブへのログイン(許可の画面)
+    implementation "com.google.android.gms:play-services-auth:21.3.0"
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

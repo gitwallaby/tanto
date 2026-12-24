@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">tanto</string>
+    <string name="title_activity_main">tanto</string>
+    <string name="package_name">com.gitwallaby.tanto</string>
+    <string name="custom_url_scheme">com.gitwallaby.tanto</string>
+</resources>

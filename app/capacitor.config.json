@@ -1,0 +1,7 @@
+{
+  "appId": "com.gitwallaby.tanto",
+  "appName": "tanto",
+  "webDir": "www",
+  "backgroundColor": "#223344",
+  "plugins": { "SystemBars": { "style": "DARK" } }
+}

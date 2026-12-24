@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>tanto_tool 202612242342</title>
+<title>tanto_tool 202612242346</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#223344">
 <style>
 *{box-sizing:border-box}
@@ -22,18 +22,19 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 #ver{position:fixed;left:6px;bottom:3px;z-index:3;font-size:10px;color:#999;pointer-events:none}
 @media(max-width:600px){section{padding:8px 8px 120px}.row select{flex:1 1 45%}.card{padding:10px}nav button{font-size:14px}}
 </style></head><body>
-<!-- part:Ui v202612242342 needs:なし -->
+<!-- part:Ui v202612242346 needs:なし -->
 <style>
 .hide{display:none}
 </style>
 <script>
 window.Ui={
+show:(el,on)=>el.classList.toggle("hide",!on),
 esc:s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),
 card:(html,cls)=>`<div class="card${cls?" "+cls:""}">${html}</div>`,
 opts:(list,sel)=>list.map(([v,t])=>`<option value="${Ui.esc(v)}"${sel==v?" selected":""}>${Ui.esc(t)}</option>`).join("")};
 </script>
 <!-- /part:Ui -->
-<!-- part:Btn v202612242342 needs:Ui -->
+<!-- part:Btn v202612242346 needs:Ui -->
 <style>
 button.b{min-height:42px;padding:9px 14px;border:0;border-radius:6px;background:#2a6;color:#fff;font-size:15px;margin:4px 4px 4px 0}
 button.b.g{background:#889}button.b.w{background:#c60}
@@ -44,7 +45,7 @@ html(label,o){o=o||{};const k={main:"b",sub:"b g",warn:"b w",raw:""}[o.kind||"ma
 mount(root){root.querySelectorAll("[data-btn]").forEach(e=>{e.outerHTML=Btn.html(e.textContent,{id:e.dataset.btn,kind:e.dataset.kind,cls:e.dataset.cls,attr:e.dataset.attr})})}};
 </script>
 <!-- /part:Btn -->
-<!-- part:Pick v202612242342 needs:Ui -->
+<!-- part:Pick v202612242346 needs:Ui -->
 <style>
 input[type=file]{max-width:100%}
 </style>
@@ -55,7 +56,7 @@ async read(id){const out=[];for(const f of document.getElementById(id).files)out
 clear(ids){ids.forEach(i=>document.getElementById(i).value="")}};
 </script>
 <!-- /part:Pick -->
-<!-- part:Choice v202612242342 needs:Ui・Btn -->
+<!-- part:Choice v202612242346 needs:Ui・Btn -->
 <style>
 .ox button{min-width:56px;min-height:44px;padding:8px 16px;margin:4px 4px 0 0;border:1px solid #889;background:#fff;border-radius:6px;font-size:18px}
 .ox button.on{background:#336;color:#fff}
@@ -66,7 +67,7 @@ btns:(id,opts,val)=>opts.map(o=>Btn.html(o.t,{kind:"raw",cls:val==o.v?"on":"",at
 bind(root,fn){root.querySelectorAll(".ox button[data-v]").forEach(b=>b.onclick=()=>fn(b.dataset.l,b.dataset.v))}};
 </script>
 <!-- /part:Choice -->
-<!-- part:KEdit v202612242342 needs:Ui・Btn -->
+<!-- part:KEdit v202612242346 needs:Ui・Btn -->
 <style>
 .ke textarea{width:100%;min-height:96px;padding:8px;font:15px/1.6 inherit;border:1px solid #ccd;border-radius:6px}
 .ke input.sym{width:7em}
@@ -100,7 +101,7 @@ const msg=t=>{root.querySelector("#ke_msg").textContent=t};
 draw()}};
 </script>
 <!-- /part:KEdit -->
-<!-- part:InkStyle v202612242342 needs:なし -->
+<!-- part:InkStyle v202612242346 needs:なし -->
 <style>
 #ink{position:absolute;left:0;top:0;z-index:4;pointer-events:none;touch-action:auto}
 body.drawing #ink{pointer-events:auto;touch-action:none}
@@ -115,10 +116,224 @@ body.drawing #inkbar .tl{display:inline-block}
 #ink.hide{display:none}.fbcopy{position:fixed;left:-999px;top:0}
 </style>
 <!-- /part:InkStyle -->
-<div id="ver">202612242342</div>
+<!-- part:GAuth v202612241813 needs:(なし) -->
+<script>
+/* GAuth: Google の許可(トークン)を取る部品。ブラウザでは Google のログイン小窓(Google Identity Services)、
+   アプリ(Android)では端末の許可画面(プラグイン AcAuth / BmAuth)を使う。秘密の値はページに書かない(クライアント ID は秘密ではない)。
+   GAuth.ok() = 使えるか / GAuth.native() = アプリの中か / GAuth.clientId() / GAuth.ownId() / GAuth.setClientId(文字)
+   GAuth.token(権限の配列) = Promise<トークン>。配列の1つ目は必須、2つ目以降は断られてもよい。ブラウザではボタンを押した流れの中で呼ぶ
+   GAuth.cached(権限の配列) = 期限内のトークン(無ければ "") / GAuth.granted(権限) / GAuth.api(トークン, URL, fetch の指定) = Promise<Response>
+   クライアント ID は、この端末で入れた値 → 同じ住所のロジックチャートの設定(rp_set の gcid) の順で使う */
+window.GAuth = (function () {
+  var ID_KEY = "gauth_client_id", TOK_KEY = "gauth_tokens", gisP = null, got = {};
+  function native() { try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); } catch (e) { return false; } }
+  function plugin() { var p = (window.Capacitor && Capacitor.Plugins) || {}; return p.AcAuth || p.BmAuth || null; }
+  function ownId() { try { return localStorage.getItem(ID_KEY) || ""; } catch (e) { return ""; } }
+  function sharedId() { try { var o = JSON.parse(localStorage.getItem("rp_set") || "null"); return (o && typeof o.gcid === "string" && o.gcid) || ""; } catch (e) { return ""; } }
+  function clientId() { return ownId() || sharedId(); }
+  function setClientId(v) { try { if (v) localStorage.setItem(ID_KEY, v); else localStorage.removeItem(ID_KEY); } catch (e) {} clear(); if (v) preload(); }
+  function ok() { return native() ? !!plugin() : !!clientId(); }
+  function all() { try { return JSON.parse(sessionStorage.getItem(TOK_KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function store(o) { try { sessionStorage.setItem(TOK_KEY, JSON.stringify(o)); } catch (e) {} }
+  function clear() { got = {}; store({}); }
+  function entry(scopes) { var x = got[scopes.join(" ")] || all()[scopes.join(" ")]; return x && Date.now() < x.e - 60000 ? x : null; }
+  function cached(scopes) { var x = entry(scopes); return x ? x.t : ""; }
+  function granted(scope) { var m = all(); return Object.keys(m).concat(Object.keys(got)).some(function (k) { var x = got[k] || m[k]; return x && x.g.indexOf(scope) >= 0; }); }
+  function keep(scopes, tok, sec, g) { var x = { t: tok, e: Date.now() + (+sec || 3000) * 1000, g: g }, m = all(); got[scopes.join(" ")] = x; m[scopes.join(" ")] = x; store(m); return tok; }
+  function load() {
+    if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+    if (!gisP) gisP = new Promise(function (res, rej) {
+      var x = document.createElement("script"); x.src = "https://accounts.google.com/gsi/client"; x.async = true;
+      x.onload = function () { res(); }; x.onerror = function () { gisP = null; x.remove(); rej(new Error("Google のログイン部品を読み込めません(ネット接続か、ブラウザの保護機能を確認)")); };
+      document.head.appendChild(x);
+    });
+    return gisP;
+  }
+  function preload() { if (!native() && clientId()) load().catch(function () {}); }
+  function token(scopes) {
+    var c = cached(scopes); if (c) return Promise.resolve(c);
+    if (native()) {
+      var p = plugin(); if (!p) return Promise.reject(new Error("このアプリには Google の許可の部品がありません"));
+      return p.authorize({ scopes: scopes }).then(function (r) { return keep(scopes, r.accessToken, 3000, scopes.slice()); });
+    }
+    if (!clientId()) return Promise.reject(new Error("クライアント ID がありません"));
+    return new Promise(function (res, rej) {
+      function ask() {
+        try {
+          google.accounts.oauth2.initTokenClient({
+            client_id: clientId(), scope: scopes.join(" "), include_granted_scopes: false,
+            callback: function (r) {
+              if (r.error) { var er = new Error(r.error === "access_denied" ? "許可されませんでした" : (r.error_description || r.error)); er.code = r.error; rej(er); return; }
+              var g = scopes.filter(function (s) { try { return google.accounts.oauth2.hasGrantedAllScopes(r, s); } catch (e) { return true; } });
+              if (g.indexOf(scopes[0]) < 0) { var e2 = new Error("必要な許可のチェックが外れています"); e2.code = "access_denied"; rej(e2); return; }
+              res(keep(scopes, r.access_token, r.expires_in, g));
+            },
+            error_callback: function (e) { rej(new Error("ログインの小窓が開かないか、閉じられました(" + ((e && e.type) || "") + ")")); }
+          }).requestAccessToken({ prompt: "" });
+        } catch (e) { rej(e); }
+      }
+      if (window.google && google.accounts && google.accounts.oauth2) ask(); else load().then(ask, rej);
+    });
+  }
+  function api(tok, url, opt) {
+    return fetch(url, Object.assign({}, opt, { headers: Object.assign({ Authorization: "Bearer " + tok }, (opt && opt.headers) || {}) })).then(function (r) {
+      if (r.ok) return r;
+      return r.text().catch(function () { return ""; }).then(function (t) {
+        if (r.status === 401) clear();
+        var m = ""; try { m = JSON.parse(t).error.message || ""; } catch (e) { m = t; }
+        var er = new Error("Google の応答エラー " + r.status + " " + String(m).slice(0, 160)); er.status = r.status; throw er;
+      });
+    });
+  }
+  return { ok: ok, native: native, clientId: clientId, ownId: ownId, sharedId: sharedId, setClientId: setClientId, token: token, cached: cached, granted: granted, api: api, preload: preload, clear: clear };
+})();
+</script>
+<!-- /part:GAuth -->
+<!-- part:DriveSync v202612242346 needs:GAuth -->
+<script>
+/* DriveSync: 記録を Google ドライブの固定名ファイルと混ぜ合わせる部品(アプリを選ばない)。
+   記録の形は { days: {日付: {欄: 値}}, そのほかの欄… , mt: {d: {"日付|欄": 直した時刻}, s: {欄: 直した時刻}} }。
+   DriveSync.stamps(state) = mt を用意する / DriveSync.snap(state, 欄の名前の配列) = 比べる用の控え
+   DriveSync.track(state, 欄, 控え) = 控えから変わった所に今の時刻を付けて、新しい控えを返す(保存のたびに呼ぶ)
+   DriveSync.merge(手元, 相手, 欄) = 直した時刻が新しい方を欄ごとに取り込む(戻り値=取り込んだ数)
+   DriveSync.sync({folder, file, backup, app, data(), apply(相手の記録)→数, extra:[ファイル名…]}) = Promise<{merged, others, wrote, extra, readOk}>
+   書くのは、このアプリ自身が作ったファイルだけ。上書きの前に、直前の中身を backup の名前で残す */
+window.DriveSync = (function () {
+  var OWN = "https://www.googleapis.com/auth/drive.file", READ = "https://www.googleapis.com/auth/drive.readonly";
+  var API = "https://www.googleapis.com/drive/v3/files", UP = "https://www.googleapis.com/upload/drive/v3/files", FOLDER = "application/vnd.google-apps.folder";
+  var OFF_KEY = "drivesync_read_off";
+  function copy(x) { return x === undefined ? x : JSON.parse(JSON.stringify(x)); }
+  function str(x) { return JSON.stringify(x === undefined ? null : x); }
+  function blank(x) { return x == null || x === 0 || x === "" || (Array.isArray(x) && !x.length); }
+  function stamps(s) { if (!s.mt || typeof s.mt !== "object") s.mt = {}; if (!s.mt.d || typeof s.mt.d !== "object") s.mt.d = {}; if (!s.mt.s || typeof s.mt.s !== "object") s.mt.s = {}; return s.mt; }
+  function snap(state, names) {
+    var o = { d: {}, s: {} };
+    Object.keys(state.days || {}).forEach(function (date) { var day = state.days[date]; Object.keys(day).forEach(function (f) { if (!blank(day[f])) o.d[date + "|" + f] = str(day[f]); }); });
+    names.forEach(function (n) { o.s[n] = str(state[n]); });
+    return o;
+  }
+  function track(state, names, prev) {
+    var now = snap(state, names), mt = stamps(state), t = Date.now();
+    if (prev) {
+      Object.keys(now.d).forEach(function (k) { if (now.d[k] !== prev.d[k]) mt.d[k] = t; });
+      Object.keys(prev.d).forEach(function (k) { if (!(k in now.d)) mt.d[k] = t; });
+      names.forEach(function (n) { if (now.s[n] !== prev.s[n]) mt.s[n] = t; });
+    }
+    return now;
+  }
+  function merge(local, remote, names) {
+    var n = 0, lm = stamps(local), rm = { d: (remote.mt && remote.mt.d) || {}, s: (remote.mt && remote.mt.s) || {} }, rd = remote.days || {};
+    Object.keys(rd).forEach(function (date) {
+      var b = rd[date]; if (!b || typeof b !== "object") return;
+      var a = local.days[date] || (local.days[date] = {});
+      var fs = Object.keys(b); Object.keys(a).forEach(function (f) { if (fs.indexOf(f) < 0) fs.push(f); });
+      fs.forEach(function (f) {
+        var k = date + "|" + f, lt = lm.d[k] || 0, rt = rm.d[k] || 0;
+        if (str(a[f]) === str(b[f])) { if (rt > lt) lm.d[k] = rt; return; }
+        if (b[f] === undefined) return;
+        if (rt > lt || (rt === lt && blank(a[f]) && !blank(b[f])) || a[f] === undefined) { if (!(blank(a[f]) && blank(b[f]))) n++; a[f] = copy(b[f]); if (rt) lm.d[k] = rt; }
+      });
+    });
+    names.forEach(function (name) {
+      if (remote[name] === undefined) return;
+      var lt = lm.s[name] || 0, rt = rm.s[name] || 0;
+      if (str(local[name]) === str(remote[name])) { if (rt > lt) lm.s[name] = rt; return; }
+      if (rt > lt) { local[name] = copy(remote[name]); lm.s[name] = rt; n++; }
+    });
+    return n;
+  }
+  function readOff() { try { return localStorage.getItem(OFF_KEY) === "1"; } catch (e) { return false; } }
+  /* 書く許可(このアプリのファイル)と、読む許可(ほかの端末・道具が作ったファイル)。読む許可は断られてもよい */
+  function tokens() {
+    if (GAuth.native()) {
+      return GAuth.token([OWN]).then(function (w) {
+        if (readOff()) return { w: w, r: "" };
+        return GAuth.token([READ]).then(function (r) { return { w: w, r: r }; }, function () { return { w: w, r: "" }; });
+      });
+    }
+    var want = readOff() ? [OWN] : [OWN, READ];
+    return GAuth.token(want).then(function (t) { return { w: t, r: want.length > 1 && GAuth.granted(READ) ? t : "" }; }, function (e) {
+      if (e.code === "access_denied" && !readOff()) { try { localStorage.setItem(OFF_KEY, "1"); } catch (x) {} e.message = "許可されませんでした。もう一度押すと、読む許可なしで同期します"; }
+      throw e;
+    });
+  }
+  function q(s) { return "'" + String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'"; }
+  function list(tok, query) {
+    return GAuth.api(tok, API + "?spaces=drive&pageSize=30&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime,isAppAuthorized)&q=" + encodeURIComponent(query + " and trashed=false")).then(function (r) { return r.json(); }).then(function (j) { return j.files || []; });
+  }
+  function mine(fs) { return fs.filter(function (f) { return f.isAppAuthorized !== false; })[0] || null; }
+  function read(tok, id) { return GAuth.api(tok, API + "/" + id + "?alt=media").then(function (r) { return r.json(); }); }
+  /* T 版の違い: 問題データ込みで 5MB を超えるので、resumable(送り先を先にもらって中身を送る)で書く */
+  function send(tok, method, url, meta, body) {
+    return GAuth.api(tok, url, { method: method, headers: { "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": "application/json" }, body: JSON.stringify(meta) })
+      .then(function (r) { var to = r.headers.get("Location"); if (!to) throw new Error("Google の送り先を受け取れませんでした"); return GAuth.api(tok, to, { method: "PUT", headers: { "Content-Type": "application/json" }, body: body }); });
+  }
+  function create(tok, name, parent, body) { return send(tok, "POST", UP + "?uploadType=resumable&fields=id", { name: name, parents: [parent], mimeType: "application/json" }, body); }
+  function write(tok, id, body) { return send(tok, "PATCH", UP + "/" + id + "?uploadType=resumable", {}, body); }
+  function putNamed(tok, folder, name, body) {
+    return list(tok, "name=" + q(name) + " and " + q(folder) + " in parents").then(function (fs) { var f = mine(fs); return f ? write(tok, f.id, body) : create(tok, name, folder, body); });
+  }
+  function folderId(tok, name) {
+    return list(tok, "name=" + q(name) + " and mimeType=" + q(FOLDER)).then(function (fs) {
+      var f = mine(fs); if (f) return f.id;
+      return GAuth.api(tok, API + "?fields=id", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: name, mimeType: FOLDER }) }).then(function (r) { return r.json(); }).then(function (j) { return j.id; });
+    });
+  }
+  /* 同じ名前のファイルをドライブ全体から全部読む(読めないもの・形が違うものは飛ばす) */
+  function readAll(tok, name, skipId) {
+    return list(tok, "name=" + q(name)).then(function (fs) {
+      return Promise.all(fs.filter(function (f) { return f.id !== skipId; }).map(function (f) { return read(tok, f.id).catch(function () { return null; }); }));
+    }).then(function (a) { return a.filter(Boolean); });
+  }
+  function sync(o) {
+    return tokens().then(function (t) {
+      var res = { merged: 0, others: 0, wrote: false, extra: {}, readOk: !!t.r }, fid = "", ownFile = null, old = null;
+      return folderId(t.w, o.folder).then(function (id) { fid = id; return list(t.w, "name=" + q(o.file) + " and " + q(fid) + " in parents"); })
+        .then(function (fs) { ownFile = mine(fs); return ownFile ? read(t.w, ownFile.id) : null; })
+        .then(function (remote) {
+          if (remote) { if (remote.app !== o.app) throw new Error("「" + o.file + "」の中身が、このアプリのものではありません"); old = remote; res.merged += o.apply(remote); }
+          return t.r ? readAll(t.r, o.file, ownFile && ownFile.id) : [];
+        })
+        .then(function (others) {
+          others.forEach(function (x) { if (x && x.app === o.app) { res.others++; res.merged += o.apply(x); } });
+          var next = o.data(), a = copy(next), b = copy(old); if (a) delete a.made; if (b) delete b.made;
+          if (old && str(a) === str(b)) return null;
+          res.wrote = true;
+          var body = JSON.stringify(next);
+          if (!ownFile) return create(t.w, o.file, fid, body);
+          return putNamed(t.w, fid, o.backup, JSON.stringify(old)).then(function () { return write(t.w, ownFile.id, body); });
+        })
+        .then(function () {
+          return Promise.all((o.extra || []).map(function (name) {
+            return readAll(t.r || t.w, name).then(function (a) {
+              a.sort(function (x, y) { return (Date.parse(y.updated) || 0) - (Date.parse(x.updated) || 0); });
+              if (a[0]) res.extra[name] = a[0];
+            }).catch(function () {});
+          }));
+        })
+        .then(function () { return res; });
+    });
+  }
+  return { sync: sync, stamps: stamps, snap: snap, track: track, merge: merge };
+})();
+</script>
+<!-- /part:DriveSync -->
+<!-- part:SafeArea v202612242346 needs:なし -->
+<style>
+nav{padding-top:calc(8px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)))}
+section{margin-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;z-index:9;height:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));background:#223}
+#inkbar{bottom:calc(8px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
+#ver{bottom:calc(3px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
+</style>
+<!-- /part:SafeArea -->
+<div id="ver">202612242346</div>
 <nav id="nav"><button data-s="imp">取り込み</button><button data-s="q">出題</button><button data-s="wr">間違い</button><button data-s="ex">書き出し</button></nav>
 
 <section id="s_imp"><div class="card">
+<div class="row"><span data-btn="go_sync">ドライブと同期</span><span id="sync_msg" class="mu"></span></div>
+<div class="row hide" id="gcid_box">クライアント ID <input type="text" id="gcid"></div>
+</div><div class="card">
 <div id="picks"></div>
 <div class="row"><label><input type="checkbox" id="sw_add" checked> 今ある分に足す</label></div>
 <span data-btn="go_imp">読み込む</span> <span id="imp_msg" class="mu"></span>
@@ -146,14 +361,14 @@ body.drawing #inkbar .tl{display:inline-block}
 <div id="inkbar"></div>
 
 <script>
-const VER="202612242342";
+const VER="202612242346";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=Ui.esc;
 $("#picks").innerHTML=[["問 CSV","f_q"],["肢 CSV","f_l"],["根拠 CSV","f_g"],["空欄 CSV","f_b"],["記述 CSV","f_k"],["記録 CSV","f_r"]].map(([l,i])=>Pick.html(l,i,".csv,text/csv",true)).join("")+Pick.html("全データ","f_all",".json,application/json");
 $("#inkbar").innerHTML=[["赤","pr"],["青","pb"],["黄▮","my"],["青▮","mb"],["消","er"]].map(([l,t])=>Btn.html(l,{kind:"raw",cls:"tl c-"+t,attr:`data-t="${t}"`})).join("")+Btn.html("↶",{kind:"raw",cls:"tl",id:"ink_undo"})+Btn.html("全消",{kind:"raw",cls:"tl",id:"ink_clr"})+Btn.html("描く",{kind:"raw",id:"ink_tg"});
 Btn.mount(document.body);
 const S={raw:{q:[],l:[],g:[],b:[],k:[]},E:{},P:{},K:{},kById:{},skip:{},G:{},Q:[],L:[],B:{},bById:{},byQ:{},qById:{},rec:[],list:[],i:0,ans:{},graded:false,cnt:"",lastRes:null};
-const KEY="tanto_rec_v1",KQ="tanto_q_v1",KL="tanto_l_v1",KG="tanto_g_v1",KB="tanto_b_v1",KK="tanto_k_v1",KE="tanto_e_v1",KP="tanto_pref_v1",KI="tanto_ink_v1";
+const KEY="tanto_rec_v1",KQ="tanto_q_v1",KL="tanto_l_v1",KG="tanto_g_v1",KB="tanto_b_v1",KK="tanto_k_v1",KE="tanto_e_v1",KD="tanto_dver_v1",KS="tanto_sync_at_v1",KP="tanto_pref_v1",KI="tanto_ink_v1";
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 let DBP=null;
@@ -165,7 +380,8 @@ function now(){const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFul
 function parseCSV(t){t=t.replace(/^﻿/,"");const r=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==","){row.push(f);f=""}else if(c=="\n"||c=="\r"){if(c=="\r"&&t[i+1]=="\n")i++;row.push(f);r.push(row);row=[];f=""}else f+=c}if(f!==""||row.length){row.push(f);r.push(row)}return r.filter(x=>x.length>1||x[0]!=="")}
 function toObjs(rows){const h=rows[0].map(x=>x.replace(/\(.*$/,""));return rows.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=r[i]==null?"":r[i]);return o})}
 function csvOut(rows){return rows.map(r=>r.map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(",")).join("\r\n")}
-function dl(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+text],{type:"text/csv;charset=utf-8"}));a.download=name;a.click()}
+function saveFile(name,text,mime){const f=GAuth.native()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AcFile;if(f){f.save({name,text,mime}).then(r=>alert(r.where+" に保存しました\n"+name),e=>alert(e.message||e));return}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:mime+";charset=utf-8"}));a.download=name;a.click()}
+function dl(name,text){saveFile(name,"\uFEFF"+text,"text/csv")}
 const norm=s=>String(s||"").replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
 function pref(){try{return JSON.parse(lsGet(KP)||"{}")}catch(e){return{}}}
 function savePref(){lsSet(KP,JSON.stringify({unit:$("#fl_unit").value,blank:$("#fl_blank").value,ai:$("#ai_mode")?$("#ai_mode").value:(pref().ai||"a")}))}
@@ -225,9 +441,11 @@ if(d.g.length){const g=add?mergeById(S.raw.g,d.g,gid):d.g;setG(g);await saveData
 if(d.b.length){const b=add?mergeByQ(S.raw.b,d.b):d.b;setB(b);await saveData(KB,b)}
 if(d.k&&d.k.length){const k=add?mergeByQ(S.raw.k,d.k):d.k;setK(k);await saveData(KK,k)}}
 async function readCSVs(id,need){let out=[];for(const f of await Pick.read(id.slice(1))){const o=toObjs(parseCSV(f.text));if(o.length&&!need.every(k=>k in o[0]))throw new Error(f.name+" に "+need[0]+" の列がありません");out=out.concat(o)}return out}
-$("#go_imp").onclick=async()=>{try{$("#imp_msg").textContent="読み込み中";const add=$("#sw_add").checked;const d={q:await readCSVs("#f_q",["問ID","設問文"]),l:await readCSVs("#f_l",["肢ID"]),g:await readCSVs("#f_g",["根拠"]),b:await readCSVs("#f_b",["空欄ID"]),k:await readCSVs("#f_k",["記述ID"])};const R=(await readCSVs("#f_r",["日時"])).map(x=>({t:x.日時,lid:x.肢ID,mine:x["自分の○×"],res:x.結果,flag:x.要確認,decl:x.自己申告の正誤,memo:x.メモ,old:x["⚠改正で古い"],qid:x.問ID}));const fa=(await Pick.read("f_all"))[0];if(fa){const j=JSON.parse(fa.text.replace(/^\uFEFF/,""));if(j.app!="tanto")throw new Error("全データのファイルではありません");await putData({q:j.q||[],l:j.l||[],g:j.g||[],b:j.b||[],k:j.k||[]},add);if(mergeE(j.e||[]))await saveData(KE,Object.values(S.E));addRec(j.rec||[])}await putData(d,add);addRec(R);Pick.clear(["f_q","f_l","f_g","f_b","f_k","f_r","f_all"]);showCount()}catch(e){$("#imp_msg").textContent="読み込めません: "+e.message}};
+$("#go_imp").onclick=async()=>{try{$("#imp_msg").textContent="読み込み中";const add=$("#sw_add").checked;const d={q:await readCSVs("#f_q",["問ID","設問文"]),l:await readCSVs("#f_l",["肢ID"]),g:await readCSVs("#f_g",["根拠"]),b:await readCSVs("#f_b",["空欄ID"]),k:await readCSVs("#f_k",["記述ID"])};const R=(await readCSVs("#f_r",["日時"])).map(x=>({t:x.日時,lid:x.肢ID,mine:x["自分の○×"],res:x.結果,flag:x.要確認,decl:x.自己申告の正誤,memo:x.メモ,old:x["⚠改正で古い"],qid:x.問ID}));const fa=(await Pick.read("f_all"))[0];if(fa){const j=JSON.parse(fa.text.replace(/^\uFEFF/,""));if(j.app!="tanto")throw new Error("全データのファイルではありません");await putData({q:j.q||[],l:j.l||[],g:j.g||[],b:j.b||[],k:j.k||[]},add);if((j.q||[]).length)lsSet(KD,String(j.dver||j.ver||""));if(mergeE(j.e||[]))await saveData(KE,Object.values(S.E));addRec(j.rec||[])}await putData(d,add);if(d.q.length||d.l.length||d.k.length)lsSet(KD,now());addRec(R);Pick.clear(["f_q","f_l","f_g","f_b","f_k","f_r","f_all"]);showCount()}catch(e){$("#imp_msg").textContent="読み込めません: "+e.message}};
 function showCount(){$("#imp_msg").textContent=`問${S.Q.length} 肢${S.L.length} 根拠${Object.keys(S.G).length} 空欄${Object.keys(S.bById).length} 記述${Object.keys(S.kById).length} 記録${S.rec.length}`}
-$("#go_all").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"tanto",ver:VER,q:S.raw.q,l:S.raw.l,g:S.raw.g,b:S.raw.b,k:S.raw.k,e:Object.values(S.E),rec:S.rec})],{type:"application/json"}));a.download="tanto_all_"+now()+".json";a.click()};
+const eList=()=>Object.values(S.E).sort((a,b)=>String(a.問ID).localeCompare(String(b.問ID)));
+const allData=()=>({app:"tanto",ver:VER,dver:lsGet(KD)||"",q:S.raw.q,l:S.raw.l,g:S.raw.g,b:S.raw.b,k:S.raw.k,e:eList(),rec:S.rec});
+$("#go_all").onclick=()=>saveFile("tanto_all_"+now()+".json",JSON.stringify(allData()),"application/json");
 
 $("#go_start").onclick=()=>{S.list=buildUnits();S.i=0;resetAns();renderQ();stats()};
 function resetAns(){S.ans={};S.graded=false;S.cnt="";S.lastRes=null}
@@ -334,7 +552,23 @@ $("#ink_clr").onclick=()=>{if(!strokes.length)return;snap();strokes=[];persist()
 window.addEventListener("resize",()=>fit());
 return{key(nk){if(nk===k)return;persist();k=nk;strokes=nk&&store[nk]?JSON.parse(JSON.stringify(store[nk])):[];hist=[];cur=null;redraw()},fit,vis(v){bar.classList.toggle("show",v);cv.classList.toggle("hide",!v);if(!v&&on)setOn(false);if(v)fit()},get state(){return{on,tool,k,n:strokes.length,store:Object.keys(store)}}}})();
 
-try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("sw.js")}catch(e){}
+try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)&&!GAuth.native())navigator.serviceWorker.register("sw.js")}catch(e){}
 async function loadData(k){let v=null;try{v=await idbGet(k)}catch(e){}let ls=null;try{const t=lsGet(k);if(t)ls=JSON.parse(t)}catch(e){}return{v:v||[],ls}}
-(async function init(){loadRec();const p=pref();if(p.unit)$("#fl_unit").value=p.unit;if(p.blank)$("#fl_blank").value=p.blank;try{const[q,l,g,b,k,e]=await Promise.all([KQ,KL,KG,KB,KK,KE].map(loadData));if(e.v.length)setE(e.v);if(k.v.length||e.v.length)setK(k.v);if(q.v.length)setData(q.v,l.v);if(e.v.length)setK(S.raw.k);if(g.v.length)setG(g.v);if(b.v.length)setB(b.v);const d={q:q.ls||[],l:l.ls||[],g:g.ls||[],b:b.ls||[]};if(d.q.length||d.l.length||d.g.length||d.b.length)await putData(d,true)}catch(e){$("#imp_msg").textContent="保存できません: "+e.message}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}show(S.Q.length?"q":"imp");document.body.dataset.ready="1"})();
+/* ドライブ同期: tanto_sync フォルダの tanto_sync.json(全データの形)。問題データは版が新しい方、直した内容は直した時刻が新しい方、記録は両方を合わせる */
+const SYNC={folder:"tanto_sync",file:"tanto_sync.json",backup:"tanto_sync_前回.json",app:"tanto"};
+let syncing=false;
+function syncApply(r,dirty){let n=0;const rv=String(r.dver||"");
+if((r.q||[]).length&&(!S.raw.q.length||rv>(lsGet(KD)||""))){setData(r.q,r.l||[]);dirty.add(KQ).add(KL);if((r.g||[]).length){setG(r.g);dirty.add(KG)}if((r.b||[]).length){setB(r.b);dirty.add(KB)}if((r.k||[]).length){setK(r.k);dirty.add(KK)}setK(S.raw.k);lsSet(KD,rv);n++}
+const m=mergeE(r.e||[]);if(m){dirty.add(KE);n+=m}const c=S.rec.length;addRec(r.rec||[]);return n+S.rec.length-c}
+function syncBox(){Ui.show($("#gcid_box"),!GAuth.native()&&!GAuth.sharedId());if(document.activeElement!==$("#gcid"))$("#gcid").value=GAuth.ownId()}
+async function doSync(quiet){if(syncing)return;const say=t=>$("#sync_msg").textContent=t;if(!GAuth.ok()){if(!quiet)say("クライアント ID がありません");return}
+syncing=true;if(!quiet)say("同期中");const dirty=new Set();
+try{const res=await DriveSync.sync({folder:SYNC.folder,file:SYNC.file,backup:SYNC.backup,app:SYNC.app,data:allData,apply:r=>syncApply(r,dirty)});
+const V={[KQ]:()=>S.raw.q,[KL]:()=>S.raw.l,[KG]:()=>S.raw.g,[KB]:()=>S.raw.b,[KK]:()=>S.raw.k,[KE]:eList};for(const k of dirty)await saveData(k,V[k]());
+lsSet(KS,now());say(`同期しました ${now().replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,"$2/$3 $4:$5")}(取り込み ${res.merged}件)`);showCount();stats()}
+catch(e){if(!quiet)say("同期できません: "+(e.message||e))}finally{syncing=false}}
+$("#go_sync").onclick=()=>doSync(false);
+$("#gcid").onchange=()=>{GAuth.setClientId($("#gcid").value.trim());$("#sync_msg").textContent="";syncBox()};
+
+(async function init(){loadRec();const p=pref();if(p.unit)$("#fl_unit").value=p.unit;if(p.blank)$("#fl_blank").value=p.blank;try{const[q,l,g,b,k,e]=await Promise.all([KQ,KL,KG,KB,KK,KE].map(loadData));if(e.v.length)setE(e.v);if(k.v.length||e.v.length)setK(k.v);if(q.v.length)setData(q.v,l.v);if(e.v.length)setK(S.raw.k);if(g.v.length)setG(g.v);if(b.v.length)setB(b.v);const d={q:q.ls||[],l:l.ls||[],g:g.ls||[],b:b.ls||[]};if(d.q.length||d.l.length||d.g.length||d.b.length)await putData(d,true)}catch(e){$("#imp_msg").textContent="保存できません: "+e.message}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}show(S.Q.length?"q":"imp");document.body.dataset.ready="1";syncBox();GAuth.preload();if(lsGet(KS)&&(GAuth.native()||GAuth.cached(["https://www.googleapis.com/auth/drive.file","https://www.googleapis.com/auth/drive.readonly"])))doSync(true)})();
 </script></body></html>
