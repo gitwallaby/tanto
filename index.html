@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>tanto_tool 202612242335</title>
+<title>tanto_tool 202612242342</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#223344">
 <style>
 *{box-sizing:border-box}
@@ -22,7 +22,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 #ver{position:fixed;left:6px;bottom:3px;z-index:3;font-size:10px;color:#999;pointer-events:none}
 @media(max-width:600px){section{padding:8px 8px 120px}.row select{flex:1 1 45%}.card{padding:10px}nav button{font-size:14px}}
 </style></head><body>
-<!-- part:Ui v202612242335 needs:なし -->
+<!-- part:Ui v202612242342 needs:なし -->
 <style>
 .hide{display:none}
 </style>
@@ -33,7 +33,7 @@ card:(html,cls)=>`<div class="card${cls?" "+cls:""}">${html}</div>`,
 opts:(list,sel)=>list.map(([v,t])=>`<option value="${Ui.esc(v)}"${sel==v?" selected":""}>${Ui.esc(t)}</option>`).join("")};
 </script>
 <!-- /part:Ui -->
-<!-- part:Btn v202612242335 needs:Ui -->
+<!-- part:Btn v202612242342 needs:Ui -->
 <style>
 button.b{min-height:42px;padding:9px 14px;border:0;border-radius:6px;background:#2a6;color:#fff;font-size:15px;margin:4px 4px 4px 0}
 button.b.g{background:#889}button.b.w{background:#c60}
@@ -44,7 +44,7 @@ html(label,o){o=o||{};const k={main:"b",sub:"b g",warn:"b w",raw:""}[o.kind||"ma
 mount(root){root.querySelectorAll("[data-btn]").forEach(e=>{e.outerHTML=Btn.html(e.textContent,{id:e.dataset.btn,kind:e.dataset.kind,cls:e.dataset.cls,attr:e.dataset.attr})})}};
 </script>
 <!-- /part:Btn -->
-<!-- part:Pick v202612242335 needs:Ui -->
+<!-- part:Pick v202612242342 needs:Ui -->
 <style>
 input[type=file]{max-width:100%}
 </style>
@@ -55,7 +55,7 @@ async read(id){const out=[];for(const f of document.getElementById(id).files)out
 clear(ids){ids.forEach(i=>document.getElementById(i).value="")}};
 </script>
 <!-- /part:Pick -->
-<!-- part:Choice v202612242335 needs:Ui・Btn -->
+<!-- part:Choice v202612242342 needs:Ui・Btn -->
 <style>
 .ox button{min-width:56px;min-height:44px;padding:8px 16px;margin:4px 4px 0 0;border:1px solid #889;background:#fff;border-radius:6px;font-size:18px}
 .ox button.on{background:#336;color:#fff}
@@ -66,7 +66,41 @@ btns:(id,opts,val)=>opts.map(o=>Btn.html(o.t,{kind:"raw",cls:val==o.v?"on":"",at
 bind(root,fn){root.querySelectorAll(".ox button[data-v]").forEach(b=>b.onclick=()=>fn(b.dataset.l,b.dataset.v))}};
 </script>
 <!-- /part:Choice -->
-<!-- part:InkStyle v202612242335 needs:なし -->
+<!-- part:KEdit v202612242342 needs:Ui・Btn -->
+<style>
+.ke textarea{width:100%;min-height:96px;padding:8px;font:15px/1.6 inherit;border:1px solid #ccd;border-radius:6px}
+.ke input.sym{width:7em}
+.ke .opt{min-height:80px}
+.ke select{flex:1 1 40%}
+</style>
+<script>
+// KEdit.open(root,{items,types,opts(item),newId(),onSave(items),onCancel(),onReset()})
+window.KEdit={open(root,o){
+const items=o.items.map(x=>Object.assign({},x));
+const opt=(x)=>[["",""]].concat(o.opts(x).map(c=>[c.v,c.t.length>28?c.t.slice(0,28)+"…":c.t]));
+const read=()=>root.querySelectorAll(".ke").forEach((c,i)=>{const x=items[i];c.querySelectorAll("[data-f]").forEach(e=>{const f=e.dataset.f;x[f]=f=="暫定"?(e.checked?"1":""):e.value});if(!x.暫定)x.要確認=""});
+const draw=()=>{root.innerHTML=items.map((x,i)=>Ui.card(`<div class="row"><input type="text" class="sym" data-f="記号" value="${Ui.esc(x.記号)}" aria-label="記号"><label><input type="checkbox" data-f="暫定"${x.暫定?" checked":""}> 暫定</label></div>
+<textarea data-f="本文" aria-label="本文">${Ui.esc(x.本文)}</textarea>
+<div class="row"><select data-f="型" aria-label="型">${Ui.opts(o.types,x.型)}</select><select data-f="正解" aria-label="正解">${Ui.opts(opt(x),x.正解)}</select></div>
+${x.型=="番号"?`<textarea class="opt" data-f="選択肢" aria-label="選択肢">${Ui.esc(x.選択肢)}</textarea>`:""}
+<div class="row">${Btn.html("分ける",{kind:"sub",attr:`data-sp="${i}"`})}${i<items.length-1?Btn.html("下とつなぐ",{kind:"sub",attr:`data-jo="${i}"`}):""}${Btn.html("消す",{kind:"warn",attr:`data-del="${i}"`})}</div>`,"ke")).join("")
++`<div class="row">${Btn.html("足す",{kind:"sub",id:"ke_add"})}${Btn.html("保存",{id:"ke_save"})}${Btn.html("やめる",{kind:"sub",id:"ke_cancel"})}${Btn.html("元の暫定に戻す",{kind:"warn",id:"ke_reset"})}</div><div id="ke_msg" class="wn"></div>`;
+const on=(sel,fn)=>root.querySelectorAll(sel).forEach(b=>b.onclick=()=>{read();fn(b)});
+root.querySelectorAll("[data-f=型]").forEach(e=>e.onchange=()=>{read();const x=items.find((_,i)=>root.querySelectorAll("[data-f=型]")[i]===e);x.正解="";draw()});
+root.querySelectorAll("[data-f=選択肢]").forEach(e=>e.onchange=()=>{read();draw()});
+on("[data-sp]",b=>{const i=+b.dataset.sp,x=items[i],t=root.querySelectorAll("textarea[data-f=本文]")[i],at=t.selectionStart,a=x.本文.slice(0,at).trim(),z=x.本文.slice(at).trim();
+if(!a||!z){msg("分けたい場所を本文の中でタップしてから押す");return}x.本文=a;items.splice(i+1,0,Object.assign({},x,{記述ID:o.newId(),記号:x.記号+"-2",本文:z,正解:""}));draw()});
+on("[data-jo]",b=>{const i=+b.dataset.jo;items[i].本文+="\n"+items[i+1].本文;items.splice(i+1,1);draw()});
+on("[data-del]",b=>{items.splice(+b.dataset.del,1);draw()});
+on("#ke_add",()=>{const l=items[items.length-1]||{型:"正誤",選択肢:""};items.push({記述ID:o.newId(),記号:String(items.length+1),本文:"",型:l.型,選択肢:l.選択肢,正解:"",暫定:"1",要確認:""});draw()});
+on("#ke_save",()=>{const bad=items.findIndex(x=>!x.本文.trim()||!o.opts(x).some(c=>c.v==x.正解));if(!items.length||bad>=0){msg(items.length?(bad+1)+"つ目の本文か正解が空です":"記述がありません");return}o.onSave(items)});
+on("#ke_cancel",()=>o.onCancel());
+on("#ke_reset",()=>o.onReset());};
+const msg=t=>{root.querySelector("#ke_msg").textContent=t};
+draw()}};
+</script>
+<!-- /part:KEdit -->
+<!-- part:InkStyle v202612242342 needs:なし -->
 <style>
 #ink{position:absolute;left:0;top:0;z-index:4;pointer-events:none;touch-action:auto}
 body.drawing #ink{pointer-events:auto;touch-action:none}
@@ -81,7 +115,7 @@ body.drawing #inkbar .tl{display:inline-block}
 #ink.hide{display:none}.fbcopy{position:fixed;left:-999px;top:0}
 </style>
 <!-- /part:InkStyle -->
-<div id="ver">202612242335</div>
+<div id="ver">202612242342</div>
 <nav id="nav"><button data-s="imp">取り込み</button><button data-s="q">出題</button><button data-s="wr">間違い</button><button data-s="ex">書き出し</button></nav>
 
 <section id="s_imp"><div class="card">
@@ -112,14 +146,14 @@ body.drawing #inkbar .tl{display:inline-block}
 <div id="inkbar"></div>
 
 <script>
-const VER="202612242335";
+const VER="202612242342";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=Ui.esc;
 $("#picks").innerHTML=[["問 CSV","f_q"],["肢 CSV","f_l"],["根拠 CSV","f_g"],["空欄 CSV","f_b"],["記述 CSV","f_k"],["記録 CSV","f_r"]].map(([l,i])=>Pick.html(l,i,".csv,text/csv",true)).join("")+Pick.html("全データ","f_all",".json,application/json");
 $("#inkbar").innerHTML=[["赤","pr"],["青","pb"],["黄▮","my"],["青▮","mb"],["消","er"]].map(([l,t])=>Btn.html(l,{kind:"raw",cls:"tl c-"+t,attr:`data-t="${t}"`})).join("")+Btn.html("↶",{kind:"raw",cls:"tl",id:"ink_undo"})+Btn.html("全消",{kind:"raw",cls:"tl",id:"ink_clr"})+Btn.html("描く",{kind:"raw",id:"ink_tg"});
 Btn.mount(document.body);
-const S={raw:{q:[],l:[],g:[],b:[],k:[]},K:{},kById:{},skip:{},G:{},Q:[],L:[],B:{},bById:{},byQ:{},qById:{},rec:[],list:[],i:0,ans:{},graded:false,cnt:"",lastRes:null};
-const KEY="tanto_rec_v1",KQ="tanto_q_v1",KL="tanto_l_v1",KG="tanto_g_v1",KB="tanto_b_v1",KK="tanto_k_v1",KP="tanto_pref_v1",KI="tanto_ink_v1";
+const S={raw:{q:[],l:[],g:[],b:[],k:[]},E:{},P:{},K:{},kById:{},skip:{},G:{},Q:[],L:[],B:{},bById:{},byQ:{},qById:{},rec:[],list:[],i:0,ans:{},graded:false,cnt:"",lastRes:null};
+const KEY="tanto_rec_v1",KQ="tanto_q_v1",KL="tanto_l_v1",KG="tanto_g_v1",KB="tanto_b_v1",KK="tanto_k_v1",KE="tanto_e_v1",KP="tanto_pref_v1",KI="tanto_ink_v1";
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 let DBP=null;
@@ -141,12 +175,18 @@ function setG(R){S.raw.g=R;S.G={};R.forEach(o=>{const id=o.ID||o.肢ID||o.問ID;
 function setB(R){S.raw.b=R;S.B={};S.bById={};const gl={};R.forEach(o=>{if(!o.空欄ID)return;const qid=o.問ID;if(o.語群)gl[qid]=o.語群;const b={cand:o.候補||"",id:o.空欄ID,qid,no:o.空欄,ans:o.正解の記号,word:o.正しい語句,src:o.出所};(S.B[qid]=S.B[qid]||[]).push(b);S.bById[b.id]=b});Object.keys(S.B).forEach(qid=>{const ch=String(gl[qid]||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(\S)．(.*)$/);return m?{k:m[1],w:m[2]}:{k:x,w:x}});S.B[qid].forEach(b=>{const c=b.cand?ch.filter(x=>b.cand.includes(x.k)):[];b.ch=c.length?c:ch})})}
 const OX=[{v:"○",t:"○"},{v:"×",t:"×"}];
 const KOPT={"正誤":["正","誤"],"○×":["○","×"],"当否":["当てはまる","当てはまらない"],"違反":["反する","反しない"]};
-function setK(R){S.raw.k=R;S.K={};S.kById={};S.skip={};R.forEach(k=>{if(!k.記述ID)return;if(k.型=="対象外"){S.skip[k.問ID]=k.本文;return}(S.K[k.問ID]=S.K[k.問ID]||[]).push(k);S.kById[k.記述ID]=k})}
-function isNum(qid){const k=(S.K[qid]||[])[0];return!!k&&k.型=="番号"}
+function setK(R){S.raw.k=R;S.K={};S.kById={};S.skip={};S.P={};const pre={};R.forEach(k=>{if(!k.記述ID)return;if(k.型=="対象外"){S.skip[k.問ID]=k.本文;return}if(k.暫定){S.P[k.問ID]=1;pre[k.問ID]=k.前文}(S.K[k.問ID]=S.K[k.問ID]||[]).push(k)});
+Object.values(S.E).forEach(e=>{if(!e.items)return;const qid=e.問ID,p=pre[qid]!=null?pre[qid]:((S.K[qid]||[])[0]||{}).前文;S.P[qid]=1;delete S.skip[qid];S.K[qid]=e.items.map(x=>Object.assign({},x,{問ID:qid,前文:p!=null?p:(S.qById[qid]||{}).設問文||""}))});
+Object.values(S.K).forEach(a=>a.forEach(k=>S.kById[k.記述ID]=k))}
+function setE(list){S.E={};list.forEach(e=>{if(e&&e.問ID)S.E[e.問ID]=e});setK(S.raw.k)}
+function mergeE(list){let n=0;list.forEach(e=>{if(e&&e.問ID&&(!S.E[e.問ID]||e.mt>S.E[e.問ID].mt)){S.E[e.問ID]=e;n++}});if(n)setK(S.raw.k);return n}
+function isNum(qid){const k=(S.K[qid]||[])[0];return!!k&&k.型=="番号"&&!S.P[qid]}
 function kOpts(k){if(k.型=="番号")return String(k.選択肢||"").split(/\r?\n/).filter(Boolean).map(t=>({v:t.split(" ")[0],t}));return(KOPT[k.型]||KOPT["正誤"]).map(x=>({v:x,t:x}))}
 function kText(k,v){if(!v)return"未回答";const o=kOpts(k).find(o=>o.v==v);return o?o.t:v}
 function kWarn(k){if(oldOf(k.記述ID))return"申告:要確認";const l=(S.byQ[k.問ID]||[]).find(l=>l.改正注意);return l?l.改正注意:""}
 function gOf(id){return S.G[id]||""}
+function pMark(k){return k.暫定?` <span class="wn">暫定(Claude の推定)${k.要確認?"・要確認":""}</span>`:""}
+function pNote(k){return k.暫定?`<div class="mu">公式に記述ごとの正解がないため、分け方と正誤は推定です。</div>`:""}
 function loadRec(){try{S.rec=JSON.parse(lsGet(KEY)||"[]")}catch(e){S.rec=[]}}
 function saveRec(){lsSet(KEY,JSON.stringify(S.rec))}
 function fillFilters(){const u=k=>[...new Set(S.Q.map(q=>q[k]).filter(Boolean))];const f=(id,a,all)=>{$(id).innerHTML='<option value="">'+all+'</option>'+a.map(x=>'<option>'+esc(x)+'</option>').join("")};f("#fl_subj",u("科目"),"科目");f("#fl_year",u("年度"),"年度");f("#fl_field",u("分野"),"分野");fillTopic()}
@@ -168,8 +208,8 @@ function filteredQ(){const a=S.Q.filter(q=>(!$("#fl_subj").value||q.科目==$("#
 function unitIds(u){if(u.t=="k")return[u.k.記述ID];if(u.t=="l")return[u.l.肢ID];if(u.t=="b")return[u.b.id];if(u.t=="bq")return S.B[u.q.問ID].map(b=>b.id);return[...new Set((S.byQ[u.q.問ID]||[]).map(l=>l.肢ID).concat((S.K[u.q.問ID]||[]).map(k=>k.記述ID)))]}
 function unitKey(u){return u.t=="k"?"k:"+u.k.記述ID:u.t=="l"?"l:"+u.l.肢ID:u.t=="b"?"b:"+u.b.id:"q:"+u.q.問ID}
 function buildUnits(){const byL=$("#fl_unit").value=="l",kn=$("#fl_blank").value=="k",U=[];filteredQ().forEach(q=>{if(isBlankQ(q)){if(!kn)U.push({t:"q",q});else if(byL)S.B[q.問ID].forEach(b=>U.push({t:"b",q,b}));else U.push({t:"bq",q})}else if(byL){if(S.K[q.問ID])S.K[q.問ID].forEach(k=>U.push({t:"k",q,k}));else if(!S.skip[q.問ID])(S.byQ[q.問ID]||[]).forEach(l=>U.push({t:"l",q,l}))}else U.push({t:"q",q})});const lt=latest(),mode=$("#fl_mode").value;let r=U.filter(u=>{const ids=unitIds(u);if(mode=="new")return!ids.some(id=>lt[id]);if(mode=="wrong"&&u.t=="k"&&!lt[ids[0]])return(S.byQ[u.q.問ID]||[]).some(l=>lt[l.肢ID]&&lt[l.肢ID].res=="×");if(mode=="wrong")return ids.some(id=>lt[id]&&lt[id].res=="×");if(mode=="warn")return u.t=="k"?!!kWarn(u.k):u.t=="l"?!!revOf(u.l):warnQ(u.q.問ID);return true});if($("#sw_shuf").checked)r.sort(()=>Math.random()-.5);return r}
-function allIds(){return S.L.map(l=>({id:l.肢ID,warn:!!revOf(l)})).concat(Object.values(S.kById).filter(k=>k.型!="番号").map(k=>({id:k.記述ID,warn:!!kWarn(k)}))).concat(Object.keys(S.bById).map(id=>({id,warn:false})))}
-function stats(){const lt=latest(),st=$("#sw_stat").checked;let o=0,n=0;allIds().forEach(x=>{const r=lt[x.id];if(!r)return;if(!st&&x.warn)return;if(r.res=="○")o++;else if(r.res=="×")n++});$("#stat").textContent=(o+n)?`正答率 ${Math.round(o*100/(o+n))}%(${o}/${o+n})`:""}
+function allIds(){return S.L.map(l=>({id:l.肢ID,warn:!!revOf(l)})).concat(Object.values(S.kById).filter(k=>k.型!="番号"||S.P[k.問ID]).map(k=>({id:k.記述ID,warn:!!kWarn(k),p:!!k.暫定}))).concat(Object.keys(S.bById).map(id=>({id,warn:false})))}
+function stats(){const lt=latest(),st=$("#sw_stat").checked;const c=[[0,0],[0,0]];allIds().forEach(x=>{const r=lt[x.id];if(!r)return;if(!st&&x.warn)return;const a=c[x.p?1:0];if(r.res=="○"){a[0]++;a[1]++}else if(r.res=="×")a[1]++});const f=(t,a)=>a[1]?`${t} ${Math.round(a[0]*100/a[1])}%(${a[0]}/${a[1]})`:"";$("#stat").textContent=[f("正答率",c[0]),f("暫定",c[1])].filter(Boolean).join(" ・ ")}
 
 function show(id){$$("section").forEach(s=>s.classList.toggle("on",s.id=="s_"+id));$$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.s==id));if(id=="wr")renderWr();if(id=="q")stats();INK.vis(id=="q")}
 $$("nav button").forEach(b=>b.onclick=()=>show(b.dataset.s));
@@ -185,9 +225,9 @@ if(d.g.length){const g=add?mergeById(S.raw.g,d.g,gid):d.g;setG(g);await saveData
 if(d.b.length){const b=add?mergeByQ(S.raw.b,d.b):d.b;setB(b);await saveData(KB,b)}
 if(d.k&&d.k.length){const k=add?mergeByQ(S.raw.k,d.k):d.k;setK(k);await saveData(KK,k)}}
 async function readCSVs(id,need){let out=[];for(const f of await Pick.read(id.slice(1))){const o=toObjs(parseCSV(f.text));if(o.length&&!need.every(k=>k in o[0]))throw new Error(f.name+" に "+need[0]+" の列がありません");out=out.concat(o)}return out}
-$("#go_imp").onclick=async()=>{try{$("#imp_msg").textContent="読み込み中";const add=$("#sw_add").checked;const d={q:await readCSVs("#f_q",["問ID","設問文"]),l:await readCSVs("#f_l",["肢ID"]),g:await readCSVs("#f_g",["根拠"]),b:await readCSVs("#f_b",["空欄ID"]),k:await readCSVs("#f_k",["記述ID"])};const R=(await readCSVs("#f_r",["日時"])).map(x=>({t:x.日時,lid:x.肢ID,mine:x["自分の○×"],res:x.結果,flag:x.要確認,decl:x.自己申告の正誤,memo:x.メモ,old:x["⚠改正で古い"],qid:x.問ID}));const fa=(await Pick.read("f_all"))[0];if(fa){const j=JSON.parse(fa.text.replace(/^\uFEFF/,""));if(j.app!="tanto")throw new Error("全データのファイルではありません");await putData({q:j.q||[],l:j.l||[],g:j.g||[],b:j.b||[],k:j.k||[]},add);addRec(j.rec||[])}await putData(d,add);addRec(R);Pick.clear(["f_q","f_l","f_g","f_b","f_k","f_r","f_all"]);showCount()}catch(e){$("#imp_msg").textContent="読み込めません: "+e.message}};
+$("#go_imp").onclick=async()=>{try{$("#imp_msg").textContent="読み込み中";const add=$("#sw_add").checked;const d={q:await readCSVs("#f_q",["問ID","設問文"]),l:await readCSVs("#f_l",["肢ID"]),g:await readCSVs("#f_g",["根拠"]),b:await readCSVs("#f_b",["空欄ID"]),k:await readCSVs("#f_k",["記述ID"])};const R=(await readCSVs("#f_r",["日時"])).map(x=>({t:x.日時,lid:x.肢ID,mine:x["自分の○×"],res:x.結果,flag:x.要確認,decl:x.自己申告の正誤,memo:x.メモ,old:x["⚠改正で古い"],qid:x.問ID}));const fa=(await Pick.read("f_all"))[0];if(fa){const j=JSON.parse(fa.text.replace(/^\uFEFF/,""));if(j.app!="tanto")throw new Error("全データのファイルではありません");await putData({q:j.q||[],l:j.l||[],g:j.g||[],b:j.b||[],k:j.k||[]},add);if(mergeE(j.e||[]))await saveData(KE,Object.values(S.E));addRec(j.rec||[])}await putData(d,add);addRec(R);Pick.clear(["f_q","f_l","f_g","f_b","f_k","f_r","f_all"]);showCount()}catch(e){$("#imp_msg").textContent="読み込めません: "+e.message}};
 function showCount(){$("#imp_msg").textContent=`問${S.Q.length} 肢${S.L.length} 根拠${Object.keys(S.G).length} 空欄${Object.keys(S.bById).length} 記述${Object.keys(S.kById).length} 記録${S.rec.length}`}
-$("#go_all").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"tanto",ver:VER,q:S.raw.q,l:S.raw.l,g:S.raw.g,b:S.raw.b,k:S.raw.k,rec:S.rec})],{type:"application/json"}));a.download="tanto_all_"+now()+".json";a.click()};
+$("#go_all").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"tanto",ver:VER,q:S.raw.q,l:S.raw.l,g:S.raw.g,b:S.raw.b,k:S.raw.k,e:Object.values(S.E),rec:S.rec})],{type:"application/json"}));a.download="tanto_all_"+now()+".json";a.click()};
 
 $("#go_start").onclick=()=>{S.list=buildUnits();S.i=0;resetAns();renderQ();stats()};
 function resetAns(){S.ans={};S.graded=false;S.cnt="";S.lastRes=null}
@@ -195,11 +235,11 @@ function resetAns(){S.ans={};S.graded=false;S.cnt="";S.lastRes=null}
 function qLabel(q){return`${q.年度} ${q.科目} 第${q.問番号}問(${q.配点}点)`}
 function wBadge(l){const r=revOf(l);return r?` <span class="wn">⚠${/^自動/.test(r)?"自動":""}</span>`:""}
 function chHtml(b,name,sel){return b.ch.map(c=>`<label class="o ${sel==c.k?"sel":""}"><input type="radio" name="${name}" data-k="${esc(c.k)}" ${sel==c.k?"checked":""}> <b>${esc(c.k)}</b> ${esc(c.w)}</label>`).join("")}
-function kHtml(k){const a=S.ans[k.記述ID]||"",w=kWarn(k);return`<div class="ox"><div class="q"><b>${esc(k.記号)}</b> ${esc(k.本文)}${w?` <span class="wn">⚠${/^自動/.test(w)?"自動":""}</span>`:""}</div>${Choice.btns(k.記述ID,kOpts(k),a)}</div>`}
+function kHtml(k){const a=S.ans[k.記述ID]||"",w=kWarn(k);return`<div class="ox"><div class="q"><b>${esc(k.記号)}</b> ${esc(k.本文)}${w?` <span class="wn">⚠${/^自動/.test(w)?"自動":""}</span>`:""}${pMark(k)}</div>${pNote(k)}${Choice.btns(k.記述ID,kOpts(k),a)}</div>`}
 function navHtml(){return`<div class="row">${Btn.html("採点",{id:"go_grade"})}${Btn.html("前へ",{kind:"sub",id:"go_prev"})}${Btn.html("次へ",{kind:"sub",id:"go_next"})}</div><div id="res"></div>`}
 function renderQ(){const box=$("#qbox");if(!S.list.length){box.innerHTML='<div class="card mu">出題なし</div>';INK.key(null);return}const u=S.list[S.i],q=u.q;
 let h=`<div class="card"><div class="mu">${S.i+1}/${S.list.length} ${esc(qLabel(q))} ${warnQ(q.問ID)?'<span class="wn">⚠</span>':""}</div><div class="q">${esc(u.t=="k"?u.k.前文:q.設問文)}</div></div><div class="card">`;
-if(u.t=="k"){h+=kHtml(u.k)}
+if(u.t=="k"){h+=kHtml(u.k)+(S.P[q.問ID]?`<div class="row">${Btn.html("直す",{kind:"sub",id:"go_edit"})}</div>`:"")}
 else if(u.t=="l"){const l=u.l,a=S.ans[l.肢ID]||"";h+=`<div class="ox"><div class="q"><b>${esc(l.肢記号)}</b> ${esc(l.肢本文)}${wBadge(l)}</div>${Choice.btns(l.肢ID,OX,a)}</div>`}
 else if(u.t=="b"){h+=`<div><b>空欄${esc(u.b.no)}</b></div>`+chHtml(u.b,"bk",S.ans[u.b.id])}
 else if(u.t=="bq"){S.B[q.問ID].forEach(b=>{h+=`<div class="bl"><b>${esc(b.no)}</b> <select data-b="${esc(b.id)}"><option value=""></option>${b.ch.map(c=>`<option value="${esc(c.k)}" ${S.ans[b.id]==c.k?"selected":""}>${esc(c.k)} ${esc(c.w)}</option>`).join("")}</select></div>`})}
@@ -212,8 +252,16 @@ $$("#qbox input[name=c]").forEach(b=>b.onchange=()=>{const ls=S.byQ[q.問ID]||[]
 $$("#qbox input[name=bk]").forEach(b=>b.onchange=()=>{S.ans[u.b.id]=b.dataset.k;$$("#qbox label.o").forEach(x=>x.classList.toggle("sel",x.querySelector("input").checked))});
 $$("#qbox select[data-b]").forEach(s=>s.onchange=()=>{S.ans[s.dataset.b]=s.value});
 const cs=$("#cnt_sel");if(cs)cs.onchange=()=>S.cnt=cs.value;
-$("#go_grade").onclick=grade;$("#go_prev").onclick=()=>{if(S.i>0){S.i--;resetAns();renderQ()}};$("#go_next").onclick=()=>{if(S.i<S.list.length-1){S.i++;resetAns();renderQ()}};
+$("#go_grade").onclick=grade;const ge=$("#go_edit");if(ge)ge.onclick=()=>editK(q);$("#go_prev").onclick=()=>{if(S.i>0){S.i--;resetAns();renderQ()}};$("#go_next").onclick=()=>{if(S.i<S.list.length-1){S.i++;resetAns();renderQ()}};
 INK.key(unitKey(u));if(S.lastRes)renderRes();INK.fit()}
+
+const KTYPES=[["正誤","正/誤"],["○×","○/×"],["当否","当てはまる/当てはまらない"],["違反","反する/反しない"],["番号","語句などを選ぶ"]];
+function editK(q){const qid=q.問ID;let n=0;INK.key(null);INK.vis(false);
+const done=()=>{INK.vis(true);resetAns();renderQ();stats()};
+const apply=async items=>{S.E[qid]={問ID:qid,mt:Date.now(),items};setK(S.raw.k);await saveData(KE,Object.values(S.E));
+const at=S.list.findIndex(u=>u.t=="k"&&u.q.問ID==qid);if(at>=0){const cur=S.i-at,rest=S.list.filter(u=>!(u.t=="k"&&u.q.問ID==qid)),nu=(S.K[qid]||[]).map(k=>({t:"k",q,k}));rest.splice(at,0,...nu);S.list=rest;S.i=Math.max(0,Math.min(at+Math.max(0,Math.min(cur,nu.length-1)),rest.length-1))}done()};
+KEdit.open($("#qbox"),{items:(S.K[qid]||[]).map(k=>({記述ID:k.記述ID,記号:k.記号,本文:k.本文,型:k.型,正解:k.正解,選択肢:k.選択肢||"",暫定:k.暫定||"",要確認:k.要確認||""})),types:KTYPES,opts:kOpts,newId:()=>qid+"-u"+Date.now().toString(36)+(n++),
+onSave:apply,onCancel:done,onReset:()=>{if(confirm("直した内容を消して、元の暫定に戻します"))apply(null)}});window.scrollTo(0,0)}
 
 function grade(){const u=S.list[S.i],q=u.q,t=now(),rows=[];let ok=true;
 if(u.t=="k"||(u.t=="q"&&kind(q)=="num")){(u.t=="k"?[u.k]:S.K[q.問ID]).forEach(k=>{const mine=S.ans[k.記述ID]||"",res=mine?(mine==k.正解?"○":"×"):"";if(res!="○")ok=false;if(res)S.rec.push({t,lid:k.記述ID,mine,res,flag:"",decl:"",memo:"",old:"",qid:q.問ID});rows.push({k,mine,res})})}
@@ -237,7 +285,7 @@ function aiGo(t){copyTxt(t);window.open("https://claude.ai/new","_blank")}
 function limbRes(r,i,q,k){const l=r.l,rv=revOf(l);let h=`<div class="card"><b>${esc(l.肢記号)}</b> ${esc(l.肢本文)} <span class="${r.res=="○"?"ok":r.res=="×"?"ng":"mu"}">${r.res||"-"}</span> <span class="mu">${esc(l.肢の正誤)}</span>${rv?` <span class="wn">⚠${esc(rv)}</span>`:""}${gOf(l.肢ID)?`<div class="q">${esc(gOf(l.肢ID))}</div>`:""}<div class="mu">${esc(l.正誤の根拠)}</div>`;
 if((k=="ox"||k=="cnt"||k=="l")&&(!r.tr.v||r.tr.k=="推定"||/不明/.test(l.肢の正誤))){h+=`<div class="row">申告 <select data-d="${esc(l.肢ID)}"><option value=""></option><option value="正" ${declOf(l.肢ID)=="正"?"selected":""}>正</option><option value="誤" ${declOf(l.肢ID)=="誤"?"selected":""}>誤</option></select></div>`}
 return h+`<div class="row">${Btn.html("⚠改正で古い",{kind:"warn",attr:`data-old="${esc(l.肢ID)}"`})}${Btn.html("AIに質問",{kind:"sub",attr:`data-ai="${i}"`})}</div></div>`}
-function kRes(r,i){const k=r.k,w=kWarn(k),g=gOf(k.記述ID);return`<div class="card"><b>${esc(k.記号)}</b> ${esc(k.本文)} <span class="${r.res=="○"?"ok":r.res=="×"?"ng":"mu"}">${r.res||"-"}</span> <span class="mu">正解: ${esc(kText(k,k.正解))}</span>${w?` <span class="wn">⚠${esc(w)}</span>`:""}${g?`<div class="q">${esc(g)}</div>`:""}<div class="row">${Btn.html("⚠改正で古い",{kind:"warn",attr:`data-old="${esc(k.記述ID)}"`})}${Btn.html("AIに質問",{kind:"sub",attr:`data-aik="${i}"`})}</div></div>`}
+function kRes(r,i){const k=r.k,w=kWarn(k),g=gOf(k.記述ID);return`<div class="card"><b>${esc(k.記号)}</b> ${esc(k.本文)}${pMark(k)} <span class="${r.res=="○"?"ok":r.res=="×"?"ng":"mu"}">${r.res||"-"}</span> <span class="mu">正解: ${esc(kText(k,k.正解))}</span>${w?` <span class="wn">⚠${esc(w)}</span>`:""}${g?`<div class="q">${esc(g)}</div>`:""}<div class="row">${Btn.html("⚠改正で古い",{kind:"warn",attr:`data-old="${esc(k.記述ID)}"`})}${Btn.html("AIに質問",{kind:"sub",attr:`data-aik="${i}"`})}</div></div>`}
 function renderRes(){const {u,rows,ok}=S.lastRes,q=u.q;let h="";
 if(u.t=="b"||u.t=="bq"){h=`<div class="card"><b class="${ok?"ok":"ng"}">${ok?"正解":"不正解"}</b></div>`;rows.forEach(r=>{const c=r.b.ch.find(x=>x.k==r.mine);h+=`<div class="card"><b>${esc(r.b.no)}</b> <span class="${r.res=="○"?"ok":"ng"}">${r.res}</span> ${esc(r.b.ans)} ${esc(r.b.word)}${r.res!="○"&&r.mine?`<div class="mu">選んだもの: ${esc(r.mine)} ${esc(c?c.w:"")}</div>`:""}<div class="row">${Btn.html("AIに質問",{kind:"sub",attr:`data-aib="${rows.indexOf(r)}"`})}</div></div>`});h+=`<div class="row">${Btn.html("⚠改正で古い",{kind:"warn",attr:'data-oldq="1"'})}</div>`;if(gOf(q.問ID))h+=`<div class="card q">${esc(gOf(q.問ID))}</div>`}
 else if(u.t=="k"){h=kRes(rows[0],0)+`<div class="card"><span class="mu">問の答え ${esc(q.正解)}</span>${gOf(q.問ID)?`<div class="q">${esc(gOf(q.問ID))}</div>`:""}</div>`}
@@ -254,11 +302,11 @@ $$("#res [data-aiq]").forEach(b=>b.onclick=()=>aiGo(aiQ(q,rows)));
 stats();INK.fit()}
 
 function wrongItems(){const lt=latest(),st=$("#sw_stat").checked;const L=S.L.filter(l=>lt[l.肢ID]&&lt[l.肢ID].res=="×"&&!S.K[l.問ID]&&!banned(l)&&(st||!revOf(l))).map(l=>({l}));const bad=qid=>(S.byQ[qid]||[]).some(banned);const Kw=Object.values(S.kById).filter(k=>lt[k.記述ID]&&lt[k.記述ID].res=="×"&&!bad(k.問ID)&&(st||!kWarn(k))).map(k=>({k}));const Cq=Object.keys(S.K).filter(qid=>!isNum(qid)&&S.qById[qid]&&!bad(qid)&&(st||!warnQ(qid))&&(S.byQ[qid]||[]).some(l=>lt[l.肢ID]&&lt[l.肢ID].res=="×")).map(qid=>({cq:S.qById[qid]}));const B=Object.values(S.bById).filter(b=>lt[b.id]&&lt[b.id].res=="×").map(b=>({b}));return L.concat(Kw,Cq,B)}
-function renderWr(){const ws=wrongItems();$("#wr_n").textContent=ws.length+"件";$("#wr_list").innerHTML=ws.map(x=>{const head=q=>`<div class="mu">${esc(q.年度)} ${esc(q.科目)} 第${esc(q.問番号)}問 ${esc(q.論点)} ${esc(q.小分類||"")}</div>`;if(x.k){const k=x.k,q=S.qById[k.問ID]||{};return`<div class="card">${head(q)}<b>${esc(k.記号)}</b> ${esc(k.本文)} <span class="mu">正解: ${esc(kText(k,k.正解))}</span>${kWarn(k)?' <span class="wn">⚠</span>':""}${gOf(k.記述ID)?`<div class="q">${esc(gOf(k.記述ID))}</div>`:""}</div>`}if(x.cq){const q=x.cq;return`<div class="card">${head(q)}<b>問の答え ${esc(q.正解)}</b> <span class="mu">${S.K[q.問ID].map(k=>esc(k.記号+" "+k.正解)).join("、")}</span>${gOf(q.問ID)?`<div class="q">${esc(gOf(q.問ID))}</div>`:""}</div>`}if(x.b){const b=x.b,q=S.qById[b.qid]||{};return`<div class="card"><div class="mu">${esc(q.年度)} ${esc(q.科目)} 第${esc(q.問番号)}問 ${esc(q.論点)} ${esc(q.小分類||"")}</div><b>空欄${esc(b.no)}</b> ${esc(b.ans)} ${esc(b.word)}</div>`}const l=x.l,q=S.qById[l.問ID]||{};return`<div class="card"><div class="mu">${esc(q.年度)} ${esc(q.科目)} 第${esc(q.問番号)}問 ${esc(q.論点)} ${esc(q.小分類||"")}</div><b>${esc(l.肢記号)}</b> ${esc(l.肢本文)} <span class="mu">${esc(l.肢の正誤)}</span>${revOf(l)?' <span class="wn">⚠</span>':""}${gOf(l.肢ID)?`<div class="q">${esc(gOf(l.肢ID))}</div>`:""}<div class="mu">${esc(l.正誤の根拠)}</div></div>`}).join("")}
+function renderWr(){const ws=wrongItems();$("#wr_n").textContent=ws.length+"件";$("#wr_list").innerHTML=ws.map(x=>{const head=q=>`<div class="mu">${esc(q.年度)} ${esc(q.科目)} 第${esc(q.問番号)}問 ${esc(q.論点)} ${esc(q.小分類||"")}</div>`;if(x.k){const k=x.k,q=S.qById[k.問ID]||{};return`<div class="card">${head(q)}<b>${esc(k.記号)}</b> ${esc(k.本文)}${pMark(k)} <span class="mu">正解: ${esc(kText(k,k.正解))}</span>${kWarn(k)?' <span class="wn">⚠</span>':""}${gOf(k.記述ID)?`<div class="q">${esc(gOf(k.記述ID))}</div>`:""}</div>`}if(x.cq){const q=x.cq;return`<div class="card">${head(q)}<b>問の答え ${esc(q.正解)}</b> <span class="mu">${S.K[q.問ID].map(k=>esc(k.記号+" "+k.正解)).join("、")}</span>${gOf(q.問ID)?`<div class="q">${esc(gOf(q.問ID))}</div>`:""}</div>`}if(x.b){const b=x.b,q=S.qById[b.qid]||{};return`<div class="card"><div class="mu">${esc(q.年度)} ${esc(q.科目)} 第${esc(q.問番号)}問 ${esc(q.論点)} ${esc(q.小分類||"")}</div><b>空欄${esc(b.no)}</b> ${esc(b.ans)} ${esc(b.word)}</div>`}const l=x.l,q=S.qById[l.問ID]||{};return`<div class="card"><div class="mu">${esc(q.年度)} ${esc(q.科目)} 第${esc(q.問番号)}問 ${esc(q.論点)} ${esc(q.小分類||"")}</div><b>${esc(l.肢記号)}</b> ${esc(l.肢本文)} <span class="mu">${esc(l.肢の正誤)}</span>${revOf(l)?' <span class="wn">⚠</span>':""}${gOf(l.肢ID)?`<div class="q">${esc(gOf(l.肢ID))}</div>`:""}<div class="mu">${esc(l.正誤の根拠)}</div></div>`}).join("")}
 $("#go_wrq").onclick=()=>{$("#fl_mode").value="wrong";show("q");$("#go_start").click()};
 
 $("#go_rec").onclick=()=>dl("tanto_rec_"+now()+".csv",csvOut([["日時","肢ID","自分の○×","結果","要確認","自己申告の正誤","メモ","⚠改正で古い","問ID"]].concat(S.rec.map(r=>[r.t,r.lid,r.mine,r.res,r.flag,r.decl,r.memo,r.old,r.qid]))));
-$("#go_anki").onclick=()=>{const rows=[],br=s=>esc(s).replace(/\n/g,"<br>");wrongItems().forEach(x=>{if(x.k){const k=x.k,q=S.qById[k.問ID];if(!q)return;rows.push([`【${qLabel(q)}】<br>${br(k.前文)}<br><br><b>${esc(k.記号)}</b> ${br(k.本文)}${k.型=="番号"?"<br><br>"+br(k.選択肢):""}`,`${br(kText(k,k.正解))}<br>${gOf(k.記述ID)?br(gOf(k.記述ID))+"<br>":""}問の答え: ${esc(q.正解)}${gOf(q.問ID)?"<br>"+br(gOf(q.問ID)):""}<br>${esc(q.分野||"")} ${esc(q.論点)} ${esc(q.小分類||"")}`,`短答(${q.年度})(${q.科目})`]);return}if(x.cq){const q=x.cq;rows.push([`【${qLabel(q)}】<br>${br(q.設問文)}<br><br>${(S.byQ[q.問ID]||[]).map(l=>esc(l.肢記号)+" "+br(l.肢本文)).join("<br>")}`,`${esc(q.正解)}<br>${S.K[q.問ID].map(k=>esc(k.記号+" "+k.正解)).join("、")}${gOf(q.問ID)?"<br>"+br(gOf(q.問ID)):""}<br>${esc(q.分野||"")} ${esc(q.論点)} ${esc(q.小分類||"")}`,`短答(${q.年度})(${q.科目})`]);return}if(x.b){const b=x.b,q=S.qById[b.qid];if(!q)return;rows.push([`【${qLabel(q)}】<br>${br(q.設問文)}<br><br><b>空欄${esc(b.no)}</b> に入る語句は?`,`${esc(b.ans)} ${br(b.word)}${gOf(q.問ID)?"<br>"+br(gOf(q.問ID)):""}<br>${esc(q.分野||"")} ${esc(q.論点)} ${esc(q.小分類||"")}`,`短答(${q.年度})(${q.科目})`]);return}const l=x.l,q=S.qById[l.問ID];if(!q)return;rows.push([`【${qLabel(q)}】<br>${br(q.設問文)}<br><br><b>${esc(l.肢記号)}</b> ${br(l.肢本文)}`,`${esc(l.肢の正誤)}<br>${gOf(l.肢ID)?br(gOf(l.肢ID))+"<br>":""}${br(l.正誤の根拠)}<br>正解: ${esc(q.正解)}${gOf(q.問ID)?"<br>"+br(gOf(q.問ID)):""}<br>${esc(q.分野||"")} ${esc(q.論点)} ${esc(q.小分類||"")}`,`短答(${q.年度})(${q.科目})`])});dl("tanto_anki_"+now()+".csv","#separator:Comma\r\n#html:true\r\n#tags column:3\r\n"+csvOut(rows))};
+$("#go_anki").onclick=()=>{const rows=[],br=s=>esc(s).replace(/\n/g,"<br>");wrongItems().forEach(x=>{if(x.k){const k=x.k,q=S.qById[k.問ID];if(!q)return;rows.push([`【${qLabel(q)}】<br>${br(k.前文)}<br><br><b>${esc(k.記号)}</b> ${br(k.本文)}${k.型=="番号"?"<br><br>"+br(k.選択肢):""}`,`${br(kText(k,k.正解))}${k.暫定?"<br>(暫定・Claude の推定"+(k.要確認?"、要確認":"")+")":""}<br>${gOf(k.記述ID)?br(gOf(k.記述ID))+"<br>":""}問の答え: ${esc(q.正解)}${gOf(q.問ID)?"<br>"+br(gOf(q.問ID)):""}<br>${esc(q.分野||"")} ${esc(q.論点)} ${esc(q.小分類||"")}`,`短答(${q.年度})(${q.科目})`]);return}if(x.cq){const q=x.cq;rows.push([`【${qLabel(q)}】<br>${br(q.設問文)}<br><br>${(S.byQ[q.問ID]||[]).map(l=>esc(l.肢記号)+" "+br(l.肢本文)).join("<br>")}`,`${esc(q.正解)}<br>${S.K[q.問ID].map(k=>esc(k.記号+" "+k.正解)).join("、")}${gOf(q.問ID)?"<br>"+br(gOf(q.問ID)):""}<br>${esc(q.分野||"")} ${esc(q.論点)} ${esc(q.小分類||"")}`,`短答(${q.年度})(${q.科目})`]);return}if(x.b){const b=x.b,q=S.qById[b.qid];if(!q)return;rows.push([`【${qLabel(q)}】<br>${br(q.設問文)}<br><br><b>空欄${esc(b.no)}</b> に入る語句は?`,`${esc(b.ans)} ${br(b.word)}${gOf(q.問ID)?"<br>"+br(gOf(q.問ID)):""}<br>${esc(q.分野||"")} ${esc(q.論点)} ${esc(q.小分類||"")}`,`短答(${q.年度})(${q.科目})`]);return}const l=x.l,q=S.qById[l.問ID];if(!q)return;rows.push([`【${qLabel(q)}】<br>${br(q.設問文)}<br><br><b>${esc(l.肢記号)}</b> ${br(l.肢本文)}`,`${esc(l.肢の正誤)}<br>${gOf(l.肢ID)?br(gOf(l.肢ID))+"<br>":""}${br(l.正誤の根拠)}<br>正解: ${esc(q.正解)}${gOf(q.問ID)?"<br>"+br(gOf(q.問ID)):""}<br>${esc(q.分野||"")} ${esc(q.論点)} ${esc(q.小分類||"")}`,`短答(${q.年度})(${q.科目})`])});dl("tanto_anki_"+now()+".csv","#separator:Comma\r\n#html:true\r\n#tags column:3\r\n"+csvOut(rows))};
 $("#go_clr").onclick=()=>{if(confirm("端末の記録を消します")){S.rec=[];saveRec();stats()}};
 
 const INK=(()=>{const cv=$("#ink"),bar=$("#inkbar"),ctx=cv.getContext&&cv.getContext("2d");
@@ -288,5 +336,5 @@ return{key(nk){if(nk===k)return;persist();k=nk;strokes=nk&&store[nk]?JSON.parse(
 
 try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("sw.js")}catch(e){}
 async function loadData(k){let v=null;try{v=await idbGet(k)}catch(e){}let ls=null;try{const t=lsGet(k);if(t)ls=JSON.parse(t)}catch(e){}return{v:v||[],ls}}
-(async function init(){loadRec();const p=pref();if(p.unit)$("#fl_unit").value=p.unit;if(p.blank)$("#fl_blank").value=p.blank;try{const[q,l,g,b,k]=await Promise.all([KQ,KL,KG,KB,KK].map(loadData));if(k.v.length)setK(k.v);if(q.v.length)setData(q.v,l.v);if(g.v.length)setG(g.v);if(b.v.length)setB(b.v);const d={q:q.ls||[],l:l.ls||[],g:g.ls||[],b:b.ls||[]};if(d.q.length||d.l.length||d.g.length||d.b.length)await putData(d,true)}catch(e){$("#imp_msg").textContent="保存できません: "+e.message}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}show(S.Q.length?"q":"imp");document.body.dataset.ready="1"})();
+(async function init(){loadRec();const p=pref();if(p.unit)$("#fl_unit").value=p.unit;if(p.blank)$("#fl_blank").value=p.blank;try{const[q,l,g,b,k,e]=await Promise.all([KQ,KL,KG,KB,KK,KE].map(loadData));if(e.v.length)setE(e.v);if(k.v.length||e.v.length)setK(k.v);if(q.v.length)setData(q.v,l.v);if(e.v.length)setK(S.raw.k);if(g.v.length)setG(g.v);if(b.v.length)setB(b.v);const d={q:q.ls||[],l:l.ls||[],g:g.ls||[],b:b.ls||[]};if(d.q.length||d.l.length||d.g.length||d.b.length)await putData(d,true)}catch(e){$("#imp_msg").textContent="保存できません: "+e.message}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}show(S.Q.length?"q":"imp");document.body.dataset.ready="1"})();
 </script></body></html>
