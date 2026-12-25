@@ -1,110 +1,146 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>tanto_tool 202612251613</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#223344">
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>tanto_tool 202612251715</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f2f5fa" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0f141d" media="(prefers-color-scheme:dark)">
 <style>
-/* T の見た目の決まり。色・文字の大きさ(3段)・余白はここだけで決める。進みの色: 緑=正解・赤=誤・灰=未回答 */
-:root{--f1:13px;--f2:15px;--f3:24px;--s1:4px;--s2:8px;--s3:12px;--r:8px;--ink:#222;--mu:#777;--bg:#f6f6f4;--card:#fff;--line:#ccd;--base:#223;--base2:#445;--accent:#e8b64c;--sel:#eef;--ok:#2e7d32;--ng:#c62828;--wn:#b35c00;--no:#d9d9d4}
+/* T の見た目の決まり(刷新の共通の決まり 202612251651)。色・文字3段・余白3段・角の丸みはここだけで決め、部品には直接書かない。
+   基調=青。緑(--ok)は正解・達成だけ、赤(--ng)は誤りだけ */
+:root{--f1:12px;--f2:15px;--f3:22px;--s1:6px;--s2:10px;--s3:16px;--r1:10px;--r2:14px;--tap:44px;--big:58px;--navh:58px;--wmax:820px;
+--bg:#f2f5fa;--card:#fff;--ink:#1a2233;--mu:#5a657b;--line:#d3dbe8;--base:#2459c9;--onbase:#fff;--soft:#e3ebfc;--ok:#1d7a3b;--ng:#c0322b;--wn:#8f5400;--no:#c9d1de;--shade:0 1px 3px rgba(20,40,80,.12);
+--pr:#d22222;--pb:#1a4fd6;--my:rgba(255,215,0,.38);--mb:rgba(60,150,255,.3);
+--sat:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--sab:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
+@media(prefers-color-scheme:dark){:root{--bg:#0f141d;--card:#19212e;--ink:#e8edf6;--mu:#9da9be;--line:#334055;--base:#7ca6ff;--onbase:#0b1730;--soft:#243759;--ok:#62d088;--ng:#ff8d83;--wn:#f0b45a;--no:#435068;--shade:none;
+--pr:#ff6b6b;--pb:#7ca6ff;--my:rgba(255,215,0,.3);--mb:rgba(90,170,255,.3)}}
 *{box-sizing:border-box}
-body{font-family:system-ui,"Hiragino Sans","Yu Gothic",sans-serif;font-size:var(--f2);margin:0;background:var(--bg);color:var(--ink);overflow-x:hidden}
-nav{display:flex;gap:var(--s1);padding:var(--s2);background:var(--base);position:sticky;top:0;z-index:5}
-nav button{flex:1;padding:var(--s2) var(--s1);min-height:42px;border:0;border-radius:var(--r);background:var(--base2);color:#fff;font-size:var(--f2)}
-nav button.on{background:var(--accent);color:#000;font-weight:700}
-section{display:none;padding:var(--s2) var(--s3) 90px;max-width:820px;margin:0 auto}
+html{-webkit-text-size-adjust:100%}
+body{font-family:system-ui,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;font-size:var(--f2);line-height:1.6;margin:0;padding-top:var(--sat);background:var(--bg);color:var(--ink);overflow-x:hidden}
+body.run{--navh:0px}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);z-index:9;background:var(--bg)}
+section{display:none;max-width:var(--wmax);margin:0 auto;padding:var(--s2) var(--s2) calc(var(--navh) + var(--big) + var(--s3)*2 + var(--sab))}
 section.on{display:block}
-#s_q.on{display:flex;flex-direction:column}
-#s_q.run #flt{order:2}
-.card{background:var(--card);line-height:1.6;border-radius:var(--r);padding:var(--s3);margin:var(--s2) 0;box-shadow:0 1px 3px #0002;overflow-wrap:anywhere}
+.mu{color:var(--mu);font-size:var(--f1)}.ok{color:var(--ok)}.ng{color:var(--ng)}.wn{color:var(--wn)}
+.big{font-size:var(--f3);font-weight:700;line-height:1.3}
+.num{font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:var(--s1);align-items:center}
+.row.sp{justify-content:space-between}
+.stack>*+*{margin-top:var(--s2)}
+.hide{display:none!important}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.in{animation:fade .16s ease-out}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<!-- part:Ui v202612251715 needs:なし -->
+<style>
+.card{background:var(--card);border-radius:var(--r2);padding:var(--s3);margin:0 0 var(--s2);box-shadow:var(--shade);overflow-wrap:anywhere}
 .card.st-ok,.card.st-ng,.card.st-no{border-left:4px solid var(--no)}
 .card.st-ok{border-left-color:var(--ok)}.card.st-ng{border-left-color:var(--ng)}
-.q{white-space:pre-wrap;line-height:1.7;font-size:var(--f2)}
-label.o{display:block;padding:var(--s3);border:1px solid var(--line);border-radius:var(--r);margin:var(--s2) 0;line-height:1.6}
-label.o.sel{background:var(--sel)}
-.ok{color:var(--ok)}.ng{color:var(--ng)}.wn{color:var(--wn)}.mu{color:var(--mu);font-size:var(--f1)}
-.verdict{font-size:var(--f3)}
-.big{font-size:var(--f3);font-weight:700}
-select,input[type=text]{padding:var(--s2);font-size:var(--f2);max-width:100%;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);min-height:42px}
-table{border-collapse:collapse;width:100%;font-size:var(--f1)}td,th{border-bottom:1px solid var(--line);padding:var(--s1);text-align:left;vertical-align:top}
-.row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin:var(--s2) 0}
-.filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s2);margin:var(--s1) 0}
-.filters select{width:100%;min-width:0}
-button.wide{width:100%;margin:0}
-summary{cursor:pointer;padding:var(--s2) 0;color:var(--mu)}
-.bl{margin:var(--s2) 0}.bl select{width:100%}
-#ver{position:fixed;left:6px;bottom:3px;z-index:3;font-size:10px;color:var(--mu);pointer-events:none}
-button{transition:transform .08s}button:active{transform:scale(.97)}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-#res .card,details[open]>div{animation:fade .2s}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}button:active{transform:none}}
-@media(max-width:600px){section{padding:var(--s1) var(--s2) 120px}.card{padding:var(--s3) var(--s2)}}
-</style></head><body>
-<!-- part:Ui v202612242355 needs:なし -->
-<style>
-.hide{display:none}
+select,input[type=text],input[type=search]{width:100%;min-width:0;min-height:var(--tap);padding:0 var(--s2);font:inherit;border:1px solid var(--line);border-radius:var(--r1);background:var(--card);color:var(--ink)}
+input[type=checkbox],input[type=radio]{accent-color:var(--base);width:18px;height:18px;margin:0 var(--s1) 0 0;vertical-align:-3px}
+label.ck{display:inline-flex;align-items:center;min-height:var(--tap);margin-right:var(--s2)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:var(--s1)}
+summary{cursor:pointer;min-height:var(--tap);display:flex;align-items:center;color:var(--mu)}summary::before{content:"▸";margin-right:var(--s1)}details[open]>summary::before{content:"▾"}
+.tx p{margin:0 0 var(--s1);line-height:1.85;line-break:strict}.tx p:last-child{margin:0}
+.tx .li{display:flex}.tx .li>b{flex:none;min-width:2em;font-weight:600}.tx .hd{font-weight:700;margin-top:var(--s2)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh) + var(--big) + var(--s3)*2 + var(--sab));z-index:20;max-width:90vw;padding:var(--s2) var(--s3);border-radius:var(--r1);background:var(--ink);color:var(--bg)}
 </style>
 <script>
+/* Ui: 文字の逃がし・囲み・選ぶ欄・長い文の整形(行ごとに段落、「ア．」は字下げ、解答欄の番号の注記は画面だけ省く)・知らせ */
 window.Ui={
-show:(el,on)=>el.classList.toggle("hide",!on),
 esc:s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),
-card:(html,cls)=>`<div class="card${cls?" "+cls:""}">${html}</div>`,
-opts:(list,sel)=>list.map(([v,t])=>`<option value="${Ui.esc(v)}"${sel==v?" selected":""}>${Ui.esc(t)}</option>`).join("")};
+show:(el,on)=>el.classList.toggle("hide",!on),
+card:(html,cls,attr)=>`<div class="card${cls?" "+cls:""}"${attr?" "+attr:""}>${html}</div>`,
+opts:(list,sel)=>list.map(([v,t])=>`<option value="${Ui.esc(v)}"${sel==v?" selected":""}>${Ui.esc(t)}</option>`).join(""),
+plain:t=>String(t||"").replace(/[（(]解答欄は[^）)]*[）)]/g,""),
+text(t,mark){const e=s=>{s=Ui.esc(s);return mark?s.split(mark).join(`<mark>${mark}</mark>`):s};
+return'<div class="tx">'+Ui.plain(t).split("\n").filter(x=>x.trim()).map(x=>{const m=x.match(/^((?:学生)?[ァ-ヶＡ-Ｚａ-ｚA-Za-z①-⑳⑴-⒇１-９1-9][．.：])\s*([\s\S]+)$/);return m?`<p class="li"><b>${e(m[1])}</b><span>${e(m[2])}</span></p>`:/^【[^】]*】\s*$/.test(x)?`<p class="hd">${e(x)}</p>`:`<p>${e(x)}</p>`}).join("")+"</div>"},
+toast(t){let d=document.getElementById("toast");if(d)d.remove();d=document.createElement("div");d.id="toast";d.className="in";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}};
 </script>
 <!-- /part:Ui -->
-<!-- part:Btn v202612242355 needs:Ui -->
+<!-- part:Btn v202612251715 needs:Ui -->
 <style>
-button.b{min-height:42px;padding:9px 14px;border:0;border-radius:6px;background:#2a6;color:#fff;font-size:15px;margin:4px 4px 4px 0}
-button.b.g{background:#889}button.b.w{background:#c60}
+button{font:inherit;color:inherit;transition:transform .08s,background-color .12s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:active{transform:scale(.97)}button:disabled{opacity:.45}
+:focus-visible{outline:3px solid var(--base);outline-offset:2px}
+.b{min-height:var(--tap);padding:0 var(--s3);border:1px solid var(--line);border-radius:var(--r1);background:var(--card);color:var(--ink)}
+.b.main{background:var(--base);border-color:var(--base);color:var(--onbase);font-weight:700}
+.b.warn{color:var(--ng);border-color:var(--ng)}
+.b.wide{width:100%}.b.xl{min-height:var(--big);font-size:var(--f3);border-radius:var(--r2)}
+.b.on{background:var(--base);border-color:var(--base);color:var(--onbase)}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
 </style>
 <script>
-window.Btn={
-html(label,o){o=o||{};const k={main:"b",sub:"b g",warn:"b w",raw:""}[o.kind||"main"],c=[k,o.cls].filter(Boolean).join(" ");return`<button type="button"${o.id?` id="${o.id}"`:""}${c?` class="${c}"`:""}${o.attr?" "+o.attr:""}>${Ui.esc(label)}</button>`},
-mount(root){root.querySelectorAll("[data-btn]").forEach(e=>{e.outerHTML=Btn.html(e.textContent,{id:e.dataset.btn,kind:e.dataset.kind,cls:e.dataset.cls,attr:e.dataset.attr})})}};
+/* Btn: ボタン。kind = main(基調の色)/sub(枠だけ)/warn(消すなど)、wide=横いっぱい、xl=大きい */
+window.Btn={html(label,o){o=o||{};const c=["b",o.kind=="sub"||!o.kind?"":o.kind,o.wide?"wide":"",o.xl?"xl":"",o.cls].filter(Boolean).join(" ");return`<button type="button"${o.id?` id="${o.id}"`:""} class="${c}"${o.attr?" "+o.attr:""}>${o.raw?label:Ui.esc(label)}</button>`}};
 </script>
 <!-- /part:Btn -->
-<!-- part:Pick v202612242355 needs:Ui -->
+<!-- part:Seg v202612251715 needs:Ui -->
 <style>
-input[type=file]{max-width:100%}
+.seg{display:flex;border:1px solid var(--line);border-radius:var(--r1);overflow:hidden;background:var(--card)}
+.seg button{flex:1;min-width:0;min-height:var(--tap);padding:0 var(--s1);border:0;border-left:1px solid var(--line);background:none}.seg button:first-child{border-left:0}
+.seg button.on{background:var(--soft);color:var(--base);font-weight:700}
 </style>
 <script>
-window.Pick={
-html:(label,id,accept,multi)=>`<div class="row">${Ui.esc(label)} <input type="file" id="${id}" accept="${accept}"${multi?" multiple":""}></div>`,
-async read(id){const out=[];for(const f of document.getElementById(id).files)out.push({name:f.name,text:await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsText(f,"utf-8")})});return out},
-clear(ids){ids.forEach(i=>document.getElementById(i).value="")}};
+/* Seg: 横に並ぶ切り替え。Seg.mount(要素, [[値,名前]], 今の値, fn(値))。要素.value で読み書きできる */
+window.Seg={mount(el,list,val,fn){el.classList.add("seg");el.innerHTML=list.map(([v,t])=>`<button type="button" data-v="${Ui.esc(v)}">${Ui.esc(t)}</button>`).join("");let cur=val;
+const draw=()=>el.querySelectorAll("button").forEach(b=>{const on=b.dataset.v==cur;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+Object.defineProperty(el,"value",{configurable:true,get:()=>cur,set:v=>{cur=v;draw()}});el.onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.v==cur)return;cur=b.dataset.v;draw();fn&&fn(cur)};draw()}};
 </script>
-<!-- /part:Pick -->
-<!-- part:Choice v202612242355 needs:Ui・Btn -->
+<!-- /part:Seg -->
+<!-- part:Bar v202612251715 needs:Btn -->
 <style>
-.ox button{min-width:56px;min-height:44px;padding:8px 16px;margin:4px 4px 0 0;border:1px solid #889;background:#fff;border-radius:6px;font-size:18px}
-.ox button.on{background:#336;color:#fff}
+.bar{position:fixed;left:0;right:0;bottom:calc(var(--navh) + var(--sab));z-index:7;padding:var(--s2);background:linear-gradient(transparent,var(--bg) 14px)}
+.bar>div{max-width:calc(var(--wmax) - var(--s2)*2);margin:0 auto;display:flex;gap:var(--s1);align-items:stretch}
+.bar .b{min-height:var(--big);border-radius:var(--r2)}.bar .grow{flex:1;min-width:0}.bar .side{flex:0 0 var(--tap);padding:0}
+.bar .vd{display:flex;flex-direction:column;justify-content:center;flex:0 1 auto;min-width:5em;max-width:45%;padding:0 var(--s1);line-height:1.25}
+.bar .ans{font-size:var(--f3);font-weight:700}.bar .ans.long{font-size:var(--f2);padding:0;white-space:nowrap}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;padding-bottom:var(--sab);background:var(--card);border-top:1px solid var(--line)}
+nav button{flex:1;max-width:calc(var(--wmax)/4);height:var(--navh);border:0;background:none;color:var(--mu);position:relative}
+nav button.on{color:var(--base);font-weight:700}nav button.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--base)}
+body.run nav{display:none}body.run .bar{background:var(--bg);border-top:1px solid var(--line);bottom:0;padding-bottom:calc(var(--s2) + var(--sab))}
 </style>
 <script>
+/* Bar: 画面の下に固定した、その画面で一番大事な操作の置き場(1画面に1つ) */
+window.Bar={set(html){const b=document.getElementById("bar");Ui.show(b,!!html);b.firstElementChild.innerHTML=html||""},
+main:(label,id,o)=>Btn.html(label,Object.assign({kind:"main",xl:1,cls:"grow",id},o))};
+</script>
+<!-- /part:Bar -->
+<!-- part:Choice v202612251715 needs:Ui・Btn -->
+<style>
+.op{display:flex;width:100%;min-height:var(--tap);text-align:left;align-items:flex-start;gap:var(--s1);padding:var(--s2);margin:0 0 var(--s1);border:1px solid var(--line);border-radius:var(--r1);background:var(--card);line-height:1.7}
+.op b{flex:none;min-width:1.4em}.op.sel{background:var(--soft);border-color:var(--base);box-shadow:inset 0 0 0 1px var(--base)}
+.op.right{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}.op.miss{border-color:var(--ng);box-shadow:inset 0 0 0 1px var(--ng)}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:var(--s1);margin-top:var(--s1)}.ox .b{font-size:var(--f3)}.ox .b.long{font-size:var(--f2)}
+.op:disabled,.ox .b:disabled{opacity:1}.ox .right{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok);color:var(--ok)}.ox .miss{border-color:var(--ng);box-shadow:inset 0 0 0 1px var(--ng);color:var(--ng)}
+.limb+.limb{border-top:1px solid var(--line);margin-top:var(--s2);padding-top:var(--s2)}
+</style>
+<script>
+/* Choice: 答えの選び方3つ。rows=縦に並ぶ選択肢、two=2択(○×など)、押すと fn(記録の番号, 値) */
 window.Choice={
-btns:(id,opts,val)=>opts.map(o=>Btn.html(o.t,{kind:"raw",cls:val==o.v?"on":"",attr:`data-l="${Ui.esc(id)}" data-v="${Ui.esc(o.v)}"`})).join(""),
-bind(root,fn){root.querySelectorAll(".ox button[data-v]").forEach(b=>b.onclick=()=>fn(b.dataset.l,b.dataset.v))}};
+rows:(id,list,cur,right)=>list.map(o=>`<button type="button" class="op${cur&&(Array.isArray(cur)?cur.includes(o.v):cur==o.v)?right!=null&&!right.includes(o.v)?" sel miss":" sel":""}${right!=null&&right.includes(o.v)?" right":""}" data-l="${Ui.esc(id)}" data-v="${Ui.esc(o.v)}"${right!=null?" disabled":""}><b>${Ui.esc(o.k)}</b><span>${Ui.esc(o.t)}</span></button>`).join(""),
+two:(id,list,cur,done,right)=>`<div class="ox">${list.map(o=>Btn.html(o.t,{cls:(o.t.length>2?"long":"")+(done&&right?(o.v==right?" right":cur==o.v?" miss":""):cur==o.v?" on":""),attr:`data-l="${Ui.esc(id)}" data-v="${Ui.esc(o.v)}" aria-pressed="${cur==o.v}"${done?" disabled":""}`})).join("")}</div>`,
+bind(root,fn){root.querySelectorAll("button[data-l][data-v]").forEach(b=>b.onclick=()=>fn(b.dataset.l,b.dataset.v))}};
 </script>
 <!-- /part:Choice -->
-<!-- part:Imp v202612250030 needs:Ui・Btn -->
+<!-- part:Imp v202612251715 needs:Ui・Btn -->
 <style>
-.imp{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:8px 0 2px;font-size:13px;color:#666}
-.imp button{min-width:44px;min-height:40px;border:1px solid #889;background:#fff;border-radius:6px;font-size:16px;color:#222}
-.imp button.on{background:#336;color:#fff}.imp button.on.p{background:#dde;color:#336;border-style:dashed}
+.imp{display:flex;flex-wrap:wrap;gap:var(--s1);align-items:center;font-size:var(--f1);color:var(--mu)}
+.imp .b{min-width:var(--tap);padding:0;font-size:var(--f2)}.imp .b.on.p{background:var(--soft);color:var(--base);border-style:dashed}
 </style>
 <script>
 /* 重要度の印と 1・2・3 のボタン。Imp.on(fn) を1回呼ぶと、どこに描いたボタンでも fn(記述ID, 値) が動く */
 window.Imp={
-inner:(id,v,p)=>"重要度 "+["1","2","3"].map(n=>Btn.html(n,{kind:"raw",cls:v==n?(p?"on p":"on"):"",attr:`data-iv="${n}" aria-pressed="${v==n}"`})).join("")+(v&&p?'<span class="wn">暫定</span>':""),
+inner:(id,v,p)=>"重要度"+["1","2","3"].map(n=>Btn.html(n,{cls:v==n?(p?"on p":"on"):"",attr:`data-iv="${n}" aria-pressed="${v==n}"`})).join("")+(v&&p?'<span class="wn">暫定</span>':""),
 html:(id,v,p)=>`<div class="imp" data-imp="${Ui.esc(id)}">${Imp.inner(id,v,p)}</div>`,
-text:(v,p)=>v?`<span class="mu">重要度${v}${p?"(暫定)":""}</span>`:"",
 redraw(id,v,p){document.querySelectorAll("[data-imp]").forEach(e=>{if(e.dataset.imp==id)e.innerHTML=Imp.inner(id,v,p)})},
-on(fn){document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-iv]");if(b)fn(b.closest("[data-imp]").dataset.imp,b.dataset.iv)})}};
+on(fn){document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-iv]");if(b){e.stopPropagation();fn(b.closest("[data-imp]").dataset.imp,b.dataset.iv)}},true)}};
 </script>
 <!-- /part:Imp -->
-<!-- part:KEdit v202612242355 needs:Ui・Btn -->
+<!-- part:KEdit v202612251715 needs:Ui・Btn -->
 <style>
-.ke textarea{width:100%;min-height:96px;padding:8px;font:15px/1.6 inherit;border:1px solid #ccd;border-radius:6px}
+.ke textarea{width:100%;min-height:96px;padding:var(--s2);font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:var(--r1)}
 .ke input.sym{width:7em}
 .ke .opt{min-height:80px}
-.ke select{flex:1 1 40%}
+.ke .row{margin:var(--s1) 0}.ke .row select{flex:1 1 40%;width:auto}
 </style>
 <script>
 // KEdit.open(root,{items,types,opts(item),newId(),onSave(items),onCancel(),onReset()})
@@ -117,7 +153,7 @@ const draw=()=>{root.innerHTML=items.map((x,i)=>Ui.card(`<div class="row"><input
 <div class="row"><select data-f="型" aria-label="型">${Ui.opts(o.types,x.型)}</select><select data-f="正解" aria-label="正解">${Ui.opts(opt(x),x.正解)}</select></div>
 ${x.型=="番号"?`<textarea class="opt" data-f="選択肢" aria-label="選択肢">${Ui.esc(x.選択肢)}</textarea>`:""}
 <div class="row">${Btn.html("分ける",{kind:"sub",attr:`data-sp="${i}"`})}${i<items.length-1?Btn.html("下とつなぐ",{kind:"sub",attr:`data-jo="${i}"`}):""}${Btn.html("消す",{kind:"warn",attr:`data-del="${i}"`})}</div>`,"ke")).join("")
-+`<div class="row">${Btn.html("足す",{kind:"sub",id:"ke_add"})}${Btn.html("保存",{id:"ke_save"})}${Btn.html("やめる",{kind:"sub",id:"ke_cancel"})}${Btn.html("元の暫定に戻す",{kind:"warn",id:"ke_reset"})}</div><div id="ke_msg" class="wn"></div>`;
++`<div class="row">${Btn.html("足す",{kind:"sub",id:"ke_add"})}${Btn.html("保存",{kind:"main",id:"ke_save"})}${Btn.html("やめる",{kind:"sub",id:"ke_cancel"})}${Btn.html("元の暫定に戻す",{kind:"warn",id:"ke_reset"})}</div><div id="ke_msg" class="wn"></div>`;
 const on=(sel,fn)=>root.querySelectorAll(sel).forEach(b=>b.onclick=()=>{read();fn(b)});
 root.querySelectorAll("[data-f=型]").forEach(e=>e.onchange=()=>{read();const x=items.find((_,i)=>root.querySelectorAll("[data-f=型]")[i]===e);x.正解="";draw()});
 root.querySelectorAll("[data-f=選択肢]").forEach(e=>e.onchange=()=>{read();draw()});
@@ -133,21 +169,68 @@ const msg=t=>{root.querySelector("#ke_msg").textContent=t};
 draw()}};
 </script>
 <!-- /part:KEdit -->
-<!-- part:InkStyle v202612242355 needs:なし -->
+<!-- part:Progress v202612251715 needs:Ui -->
+<style>
+.pg{display:flex;gap:2px;height:8px;border-radius:4px;background:var(--no);overflow:hidden}.pg i{display:block;height:100%;transition:width .2s}
+.pg .ok{background:var(--ok)}.pg .ng{background:var(--ng)}.pg .at{background:var(--base)}.pg .etc{background:var(--mu)}
+</style>
+<script>
+/* Progress: 進みの棒 */
+window.Progress={bar:(segs,total)=>`<div class="pg">${segs.filter(([c,n])=>n&&total).map(([c,n])=>`<i class="${c}" style="width:${n*100/total}%;min-width:3px"></i>`).join("")}</div>`};
+</script>
+<!-- /part:Progress -->
+<!-- part:Srs v202612251715 needs:なし -->
+<script>
+/* Srs: 復習の間隔。間違えると翌日、そのあと予定の日以降に正解するたびに 3・7・14・30・60・120日後へ伸びる。
+   予定より早い正解では間隔を変えない。1回も間違えていないものは入らない。
+   Srs.day("YYYYMMDD…") = 通し日 / Srs.today() / Srs.plan([[{day,ok}…]…]) = 1つ分の予定 {lv,due,last,ng} か null */
+window.Srs={GAP:[1,3,7,14,30,60,120],
+day:t=>Math.round(Date.UTC(+t.slice(0,4),t.slice(4,6)-1,+t.slice(6,8))/864e5),
+today(d){d=d||new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)},
+step(s,e){if(!e.ok)return{lv:0,due:e.day+Srs.GAP[0],last:e.day,ng:(s?s.ng:0)+1};if(!s)return null;
+if(e.day<s.due)return{lv:s.lv,due:s.due,last:e.day,ng:s.ng};const lv=Math.min(s.lv+1,Srs.GAP.length-1);return{lv,due:e.day+Srs.GAP[lv],last:e.day,ng:s.ng}},
+plan:ev=>ev.reduce(Srs.step,null)};
+</script>
+<!-- /part:Srs -->
+<!-- part:HeatMap v202612251715 needs:Ui -->
+<style>
+.hm{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:var(--s1)}
+.hm button{--h:var(--mu);--a:0%;min-height:62px;padding:var(--s1) var(--s1) var(--s1) var(--s2);text-align:left;border:1px solid var(--line);border-left:4px solid color-mix(in srgb,var(--h) var(--e,0%),var(--no));border-radius:var(--r1);background:color-mix(in srgb,var(--h) var(--a),var(--card));line-height:1.35}
+.hm b{display:block;font-size:var(--f2)}.hm span{display:block;font-size:var(--f1)}.hm .c{color:var(--ink);opacity:.8}
+</style>
+<script>
+/* HeatMap: 正解の割合の色分け。70% を境に、低いほど赤・高いほど緑・境の近くは灰色。解いた数が少ないほど薄い(20 で一番濃い) */
+window.HeatMap={
+style(solved,correct,total){if(!solved)return"";const r=correct/solved,d=r<.7?(.7-r)/.25:(r-.7)/.2,k=Math.round(Math.min(1,Math.max(0,d))*100),c=r<.7?"--ng":"--ok",e=Math.min(1,solved/Math.min(20,total||20));
+return`--h:color-mix(in srgb,var(${c}) ${k}%,color-mix(in srgb,var(--mu) 45%,var(--no)));--a:${Math.round(6+34*e)}%;--e:${Math.round(20+80*e)}%`},
+tile:(name,o,attr)=>`<button type="button" ${attr} style="${HeatMap.style(o.solved,o.correct,o.total)}"><span>${Ui.esc(name)}</span><b class="num">${o.solved?Math.round(o.correct*100/o.solved)+"%":"–"}</b><span class="c num">${o.solved}/${o.total}</span></button>`};
+</script>
+<!-- /part:HeatMap -->
+<!-- part:Exam v202612251715 needs:なし -->
+<script>
+/* Exam: 本番の決まりだけ(画面を持たない)。1科目30分・30点、部分点は備考(「2問正解で部分点1点」「順不同(部分点1点)」)のとおり */
+window.Exam={ORDER:["憲法","行政法","民法","商法","民訴","刑法","刑訴"],GROUP:[["公法",["憲法","行政法"]],["民事",["民法","商法","民訴"]],["刑事",["刑法","刑訴"]]],MIN:30,
+/* a = {kind, hits(合っている数), n(答える数), full(全部合っている), sel(選んだ数)} */
+score(q,a){const mx=+q.配点||0;if(a.full)return{pt:mx,mx,st:"○"};const b=String(q.備考||"");let m,pt=0;
+if((a.kind=="ox"||a.kind=="num")&&(m=b.match(/(\d)問正解で部分点(\d)点/))&&a.hits>=+m[1])pt=+m[2];
+if(a.kind=="multi"&&(m=b.match(/順不同\(部分点(\d)点\)/))&&a.hits==1&&a.sel<=2)pt=+m[1];
+return{pt,mx,st:pt?"△":"×"}},
+clock(s){const o=s<0,x=Math.abs(Math.round(s));return(o?"+":"")+Math.floor(x/60)+":"+String(x%60).padStart(2,"0")},
+span:ms=>{const s=Math.round(ms/1000);return s>=60?`${Math.floor(s/60)}分${String(s%60).padStart(2,"0")}秒`:s+"秒"}};
+</script>
+<!-- /part:Exam -->
+<!-- part:Ink v202612251715 needs:Btn -->
 <style>
 #ink{position:absolute;left:0;top:0;z-index:4;pointer-events:none;touch-action:auto}
 body.drawing #ink{pointer-events:auto;touch-action:none}
-#inkbar{position:fixed;right:8px;bottom:8px;z-index:6;display:none;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:calc(100vw - 16px)}
-#inkbar.show{display:flex}
-#inkbar button{min-width:48px;min-height:48px;border:2px solid #fff;border-radius:24px;background:#334;color:#fff;font-size:14px;box-shadow:0 1px 4px #0005;padding:0 10px}
-#inkbar .tl{display:none}
-body.drawing #inkbar .tl{display:inline-block}
-#inkbar button.sel{border-color:#e8b64c;outline:2px solid #e8b64c}
-#ink_tg.on{background:#e8b64c;color:#000}
-#inkbar .c-pr{background:#d22}#inkbar .c-pb{background:#1a4fd6}#inkbar .c-my{background:#f2d200;color:#000}#inkbar .c-mb{background:#6ab0ff;color:#000}
-#ink.hide{display:none}.fbcopy{position:fixed;left:-999px;top:0}
+#inkbar{position:fixed;right:var(--s2);bottom:calc(var(--big) + var(--s2)*3 + var(--sab));z-index:8;display:none;gap:var(--s1)}
+body.drawing #inkbar{display:flex}
+#inkbar button{width:var(--tap);height:var(--tap);padding:0;border:2px solid var(--line);border-radius:50%;background:var(--card);box-shadow:var(--shade)}
+#inkbar button::before{content:"";display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;background:var(--c,none)}#inkbar .t::before{display:none}
+#inkbar button.sel{border-color:var(--base);box-shadow:0 0 0 2px var(--base)}
+.fbcopy{position:fixed;left:-999px;top:0}
 </style>
-<!-- /part:InkStyle -->
+<!-- /part:Ink -->
 <!-- part:GAuth v202612241813 needs:(なし) -->
 <script>
 /* GAuth: Google の許可(トークン)を取る部品。ブラウザでは Google のログイン小窓(Google Identity Services)、
@@ -350,15 +433,6 @@ window.DriveSync = (function () {
 })();
 </script>
 <!-- /part:DriveSync -->
-<!-- part:SafeArea v202612242355 needs:なし -->
-<style>
-nav{padding-top:calc(8px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)))}
-section{margin-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
-body::after{content:"";position:fixed;left:0;right:0;bottom:0;z-index:9;height:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));background:#223}
-#inkbar{bottom:calc(8px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
-#ver{bottom:calc(3px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
-</style>
-<!-- /part:SafeArea -->
 <!-- part:StudySummary v202612251613 needs:GAuth -->
 <script>
 /* StudySummary: 学習の要約(数だけ)を作り、ほかのアプリ(A)が読める所に置く部品。
@@ -389,93 +463,101 @@ if(err)throw err;return false}
 return{KEY,count,store,drive}})();
 </script>
 <!-- /part:StudySummary -->
-<!-- part:Progress v202612251613 needs:Ui -->
-<style>
-.pg-row{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:var(--s2)}
-.pg-bar{display:flex;height:8px;border-radius:4px;background:var(--no);overflow:hidden;margin-top:var(--s1)}
-.pg-bar i{display:block;height:100%;transition:width .2s}
-.pg-bar i.ok{background:var(--ok)}.pg-bar i.ng{background:var(--ng)}.pg-bar i.at{background:var(--accent)}.pg-bar i.etc{background:var(--mu)}
-.pg-row+.pg-bar+.pg-row{margin-top:var(--s2)}
-</style>
-<script>
-/* Progress: 進みの棒と、出題画面の一番上の表示。head({pos:[何問目,全部]|null, today:{solved,correct}, label, count:{solved,total,correct,weak}}) */
-window.Progress={
-bar:(segs,total)=>`<div class="pg-bar">${segs.filter(([c,n])=>n&&total).map(([c,n])=>`<i class="${c}" style="width:${n*100/total}%;min-width:3px"></i>`).join("")}</div>`,
-head(o){const t=o.today,c=o.count,rate=t.solved?` <span class="ok">○${t.correct}</span> <span class="mu">${Math.round(t.correct*100/t.solved)}%</span>`:"";
-return(o.pos?`<div class="pg-row"><span class="big">${o.pos[0]}/${o.pos[1]}</span><span>今日 <b>${t.solved}</b>${rate}</span></div>${Progress.bar([["at",o.pos[0]]],o.pos[1])}`:`<div class="pg-row"><span>今日 <b class="big">${t.solved}</b></span><span>${rate}</span></div>`)
-+`<div class="pg-row mu"><span>${Ui.esc(o.label)}</span><span>${c.solved}/${c.total}</span></div>${Progress.bar([["ok",c.correct],["ng",c.weak],["etc",Math.max(0,c.solved-c.correct-c.weak)]],c.total)}`}};
-</script>
-<!-- /part:Progress -->
-<div id="ver">202612251613</div>
-<nav id="nav"><button data-s="imp">取り込み</button><button data-s="q">出題</button><button data-s="wr">一覧</button><button data-s="ex">書き出し</button></nav>
+<nav id="nav"><button data-s="home">今日</button><button data-s="list">一覧</button><button data-s="exam">本番</button><button data-s="data">データ</button></nav>
+<div id="bar" class="bar hide"><div></div></div>
 
-<section id="s_imp"><div class="card">
-<div class="row"><span data-btn="go_sync" data-cls="wide">ドライブと同期</span><span id="sync_msg" class="mu"></span></div>
-<div class="row hide" id="gcid_box">クライアント ID <input type="text" id="gcid"></div>
-</div><div class="card">
-<div id="picks"></div>
-<details><summary>CSV</summary><div id="picks_csv"></div></details>
-<div class="row"><label><input type="checkbox" id="sw_add" checked> 今ある分に足す</label></div>
-<span data-btn="go_imp">読み込む</span> <span id="imp_msg" class="mu"></span>
-</div></section>
+<section id="s_home"><div id="home"></div></section>
 
-<section id="s_q">
-<div class="card hide" id="head"></div>
-<div class="card" id="flt">
-<div class="filters"><select id="fl_subj"></select><select id="fl_year"></select><select id="fl_field"></select><select id="fl_topic"></select>
-<select id="fl_mode"><option value="all">全部</option><option value="new">未回答</option><option value="wrong">間違えた</option><option value="warn">⚠だけ</option></select>
-<select id="fl_unit"><option value="l">肢別</option><option value="q">問別</option></select><select id="fl_blank"><option value="k">空欄: 知識単位</option><option value="c">空欄: 組合せ</option></select><select id="fl_imp"><option value="">重要度</option><option value="1">重要度1</option><option value="2">重要度2</option><option value="3">重要度3</option><option value="0">重要度なし</option></select><select id="fl_sort"><option value="">年度順</option><option value="i">重要度順</option></select></div>
-<div class="row"><label><input type="checkbox" id="sw_show" checked> ⚠の問も出す</label><label><input type="checkbox" id="sw_stat"> ⚠を集計・Ankiに含める</label><label><input type="checkbox" id="sw_shuf"> 順不同</label></div>
-<div class="row"><span data-btn="go_start" data-cls="wide">開始</span><span id="stat" class="mu"></span></div>
+<section id="s_list">
+<div class="card stack">
+<div class="grid2"><select id="fl_subj" aria-label="科目"></select><select id="fl_year" aria-label="年度"></select><select id="fl_field" aria-label="分野"></select><select id="fl_topic" aria-label="論点"></select></div>
+<div id="fl_mode" role="group" aria-label="状態"></div>
+<input type="search" id="fl_q" placeholder="本文を探す" aria-label="本文を探す" enterkeyhint="search">
+<details id="fl_more"><summary>くわしく</summary><div class="stack">
+<div id="fl_imp" role="group" aria-label="重要度"></div>
+<div class="grid2"><select id="fl_sort" aria-label="並び"><option value="">年度順</option><option value="i">重要度順</option></select><select id="fl_unit" aria-label="出し方"><option value="l">肢別</option><option value="q">問別</option></select><select id="fl_blank" aria-label="空欄"><option value="k">空欄: 知識単位</option><option value="c">空欄: 組合せ</option></select></div>
+<div><label class="ck"><input type="checkbox" id="sw_shuf">順不同</label><label class="ck"><input type="checkbox" id="sw_show" checked>⚠の問も出す</label><label class="ck"><input type="checkbox" id="sw_stat">⚠を Anki に含める</label><label class="ck"><input type="checkbox" id="sw_auto">正解なら自動で次へ</label></div>
+</div></details>
 </div>
+<div class="row sp"><span id="ls_n" class="num"></span><label class="ck"><input type="checkbox" id="sw_ans">答え</label></div>
+<div id="ls"></div>
+</section>
+
+<section id="s_exam"><div id="ex"></div></section>
+
+<section id="s_data">
+<div class="card stack"><div id="cnt" class="grid2 num"></div><div id="sync_msg" class="mu hide" role="status"></div>
+<div id="gcid_box" class="hide"><label class="mu" for="gcid">クライアント ID</label><input type="text" id="gcid"></div></div>
+<div class="card stack"><b>取り込み</b><input type="file" id="f_in" class="hide" multiple><button type="button" class="b wide" id="go_pick">ファイルを選ぶ</button><label class="ck"><input type="checkbox" id="sw_add" checked>今ある分に足す</label><div id="imp_msg" class="mu" role="status"></div></div>
+<div class="card stack"><b>書き出し</b><div class="grid2"><button type="button" class="b" id="go_all">全データ</button><button type="button" class="b" id="go_rec">記録 CSV</button><button type="button" class="b" id="go_anki">Anki CSV</button></div></div>
+<div class="card stack"><button type="button" class="b warn wide" id="go_clr">端末の記録を消す</button><div class="mu num" id="ver">202612251715</div></div>
+</section>
+
+<section id="s_run">
+<div id="rh"><button type="button" class="b" id="r_end">終える</button><div class="grow"><div class="row sp num"><button type="button" id="r_pos"></button><span id="r_clock"></span></div><div id="r_bar"></div></div><button type="button" class="b" id="ink_tg" aria-pressed="false">描く</button></div>
 <div id="qbox"></div>
 </section>
 
-<section id="s_wr"><div class="card"><div class="filters"><select id="wr_src"><option value="wrong">間違い</option><option value="all">全部の記述</option></select><select id="wr_subj"></select><select id="wr_imp"><option value="">重要度</option><option value="1">重要度1</option><option value="2">重要度2</option><option value="3">重要度3</option><option value="0">重要度なし</option></select><select id="wr_sort"><option value="">年度順</option><option value="i">重要度順</option></select></div><div class="row"><span data-btn="go_wrq">間違えたものを出題</span><span id="wr_n" class="big"></span></div></div><div id="wr_list"></div></section>
-
-<section id="s_ex"><div class="card">
-<div class="row"><span data-btn="go_all">全データを書き出す</span></div>
-<div class="row"><span data-btn="go_rec">記録 CSV を書き出す</span><span data-btn="go_anki">Anki CSV を書き出す</span><span data-btn="go_clr" data-kind="warn">端末の記録を消す</span></div>
-</div></section>
-
+<section id="s_res"><div id="rs"></div></section>
 <canvas id="ink"></canvas>
 <div id="inkbar"></div>
-
+<style>
+/* 画面ごとの並べ方だけ(色・大きさは上の決まりを使う) */
+#rh{position:sticky;top:var(--sat);z-index:5;display:flex;gap:var(--s2);align-items:center;margin:0 calc(var(--s2)*-1) var(--s2);padding:var(--s1) var(--s2);background:var(--bg);border-bottom:1px solid var(--line)}
+#rh .grow{flex:1;min-width:0}#rh .b{padding:0 var(--s2)}#r_pos{border:0;background:none;padding:0;min-height:28px;font-weight:700}#r_clock{font-weight:700}#r_clock.over{color:var(--ng)}
+#s_run{padding-top:0}
+#ink_tg.on{background:var(--base);color:var(--onbase)}
+.stm{border-left:3px solid var(--base);padding-left:var(--s2);line-height:1.9}
+.meta{color:var(--mu);font-size:var(--f1);margin-bottom:var(--s1)}
+.pre.fold .tx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.pre .more{display:none}.pre.fold .more{display:block;border:0;background:none;color:var(--base);min-height:var(--tap);padding:0}
+mark{background:var(--base);color:var(--onbase);border-radius:4px;padding:0 3px;font-weight:700}
+.it{width:100%;text-align:left;border:0;border-left:4px solid var(--no);cursor:pointer}
+.it .cl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.map h2{font-size:var(--f2);margin:0}.map .card{padding:var(--s2)}
+.papers{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed}.papers th{font-size:var(--f1);font-weight:400;color:var(--mu);padding:0}.papers td{padding:0}.papers tr>:first-child{width:3.2em}
+.papers button{width:100%;min-height:40px;padding:0;border:1px solid var(--line);border-radius:var(--s1);background:var(--card);font-size:var(--f2)}.papers th button{min-height:32px;font-size:var(--f1);color:var(--mu)}
+.papers button.on{background:var(--base);border-color:var(--base);color:var(--onbase);font-weight:700}
+.ov+b{display:block;margin-top:var(--s3)}.ov{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:var(--s1)}.ov button{min-height:var(--tap);border:1px solid var(--line);border-radius:var(--r1);background:var(--card);padding:0}
+.ov .done{background:var(--soft);border-color:var(--base)}.ov .st-ok{border:2px solid var(--ok)}.ov .st-ng{border:2px solid var(--ng)}.ov .st-pt{border:2px solid var(--wn)}
+.slow{display:grid;grid-template-columns:auto 1fr auto;gap:var(--s1) var(--s2);align-items:center;width:100%;min-height:var(--tap);border:0;background:none;padding:0;text-align:left}
+.slow .pg{grid-column:1/-1}
+</style>
 <script>
-const VER="202612251613";
+const VER="202612251715";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=Ui.esc;
-$("#picks_csv").innerHTML=[["問 CSV","f_q"],["肢 CSV","f_l"],["根拠 CSV","f_g"],["空欄 CSV","f_b"],["記述 CSV","f_k"],["重要度 CSV","f_i"],["記録 CSV","f_r"]].map(([l,i])=>Pick.html(l,i,".csv,text/csv",true)).join("");
-$("#picks").innerHTML=Pick.html("全データ","f_all",".json,application/json");
-$("#inkbar").innerHTML=[["赤","pr"],["青","pb"],["黄▮","my"],["青▮","mb"],["消","er"]].map(([l,t])=>Btn.html(l,{kind:"raw",cls:"tl c-"+t,attr:`data-t="${t}"`})).join("")+Btn.html("↶",{kind:"raw",cls:"tl",id:"ink_undo"})+Btn.html("全消",{kind:"raw",cls:"tl",id:"ink_clr"})+Btn.html("描く",{kind:"raw",id:"ink_tg"});
-Btn.mount(document.body);
-const S={raw:{q:[],l:[],g:[],b:[],k:[],i:{ver:"",m:{}}},E:{},I:{},J:{},P:{},K:{},kById:{},skip:{},G:{},Q:[],L:[],B:{},bById:{},byQ:{},qById:{},rec:[],list:[],i:0,ans:{},graded:false,cnt:"",lastRes:null};
-const KEY="tanto_rec_v1",KQ="tanto_q_v1",KL="tanto_l_v1",KG="tanto_g_v1",KB="tanto_b_v1",KK="tanto_k_v1",KE="tanto_e_v1",KI1="tanto_i_v1",KJ="tanto_j_v1",KD="tanto_dver_v1",KP="tanto_pref_v1",KI="tanto_ink_v1";
+/* ---- 保存(キーと形は前の版のまま。足したもの: tanto_exam_v1=本番の結果、tanto_exam_run_v1=途中の本番、tanto_home_v1=開いた直後に出す数) ---- */
+const S={raw:{q:[],l:[],g:[],b:[],k:[],i:{ver:"",m:{}}},E:{},I:{},J:{},P:{},K:{},kById:{},lById:{},skip:{},G:{},Q:[],L:[],B:{},bById:{},byQ:{},qById:{},rec:[],exams:[],dv:0};
+const KEY="tanto_rec_v1",KQ="tanto_q_v1",KL="tanto_l_v1",KG="tanto_g_v1",KB="tanto_b_v1",KK="tanto_k_v1",KE="tanto_e_v1",KI1="tanto_i_v1",KJ="tanto_j_v1",KD="tanto_dver_v1",KP="tanto_pref_v1",KI="tanto_ink_v1",KX="tanto_exam_v1",KXR="tanto_exam_run_v1",KH="tanto_home_v1";
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
-function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+function lsJson(k,d){try{const v=JSON.parse(lsGet(k));return v==null?d:v}catch(e){return d}}
 let DBP=null;
 function db(){return DBP||(DBP=new Promise((ok,ng)=>{try{const r=indexedDB.open("tanto_db",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error)}catch(e){ng(e)}}))}
 function idb(mode,fn){return db().then(d=>new Promise((ok,ng)=>{const t=d.transaction("kv",mode),q=fn(t.objectStore("kv"));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>ng(t.error)}))}
 const idbGet=k=>idb("readonly",o=>o.get(k)),idbSet=(k,v)=>idb("readwrite",o=>o.put(v,k));
-async function saveData(k,v){try{await idbSet(k,v);try{localStorage.removeItem(k)}catch(e){}}catch(e){localStorage.setItem(k,JSON.stringify(v))}}
+async function saveData(k,v){try{await idbSet(k,v);lsDel(k)}catch(e){localStorage.setItem(k,JSON.stringify(v))}}
 function now(){const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+p(d.getHours())+p(d.getMinutes())}
+const tShort=t=>String(t).replace(/^\d{4}(\d\d)(\d\d)(\d\d)(\d\d).*$/,(_,m,d,h,i)=>`${+m}/${+d} ${h}:${i}`);
 function parseCSV(t){t=t.replace(/^﻿/,"");const r=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==","){row.push(f);f=""}else if(c=="\n"||c=="\r"){if(c=="\r"&&t[i+1]=="\n")i++;row.push(f);r.push(row);row=[];f=""}else f+=c}if(f!==""||row.length){row.push(f);r.push(row)}return r.filter(x=>x.length>1||x[0]!=="")}
 function toObjs(rows){const h=rows[0].map(x=>x.replace(/\(.*$/,""));return rows.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=r[i]==null?"":r[i]);return o})}
 function csvOut(rows){return rows.map(r=>r.map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(",")).join("\r\n")}
-function saveFile(name,text,mime){const f=GAuth.native()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AcFile;if(f){f.save({name,text,mime}).then(r=>alert(r.where+" に保存しました\n"+name),e=>alert(e.message||e));return}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:mime+";charset=utf-8"}));a.download=name;a.click()}
+function saveFile(name,text,mime){const f=GAuth.native()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AcFile;if(f){f.save({name,text,mime}).then(r=>alert(r.where+" に保存しました\n"+name),e=>alert(e.message||e));return}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:mime+";charset=utf-8"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
 function dl(name,text){saveFile(name,"\uFEFF"+text,"text/csv")}
 const norm=s=>String(s||"").replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
-function pref(){try{return JSON.parse(lsGet(KP)||"{}")}catch(e){return{}}}
-function savePref(){lsSet(KP,JSON.stringify({unit:$("#fl_unit").value,blank:$("#fl_blank").value,ai:$("#ai_mode")?$("#ai_mode").value:(pref().ai||"a")}));sumSoon()}
+const pref=()=>lsJson(KP,{})||{};
+function setPref(o){lsSet(KP,JSON.stringify(Object.assign(pref(),o)))}
 
-function setData(Q,L){S.raw.q=Q;S.raw.l=L;S.Q=Q;S.L=L;S.byQ={};S.qById={};Q.forEach(q=>{S.qById[q.問ID]=q;S.byQ[q.問ID]=[]});L.forEach(l=>{(S.byQ[l.問ID]=S.byQ[l.問ID]||[]).push(l)});fillFilters()}
+/* ---- 問題のデータ ---- */
+function setData(Q,L){S.raw.q=Q;S.raw.l=L;S.Q=Q;S.L=L;S.byQ={};S.qById={};S.lById={};Q.forEach(q=>{S.qById[q.問ID]=q;S.byQ[q.問ID]=[]});L.forEach(l=>{(S.byQ[l.問ID]=S.byQ[l.問ID]||[]).push(l);S.lById[l.肢ID]=l});S.dv++;fillFilters()}
 function setG(R){S.raw.g=R;S.G={};R.forEach(o=>{const id=o.ID||o.肢ID||o.問ID;if(id)S.G[id]=o.根拠||""})}
-function setB(R){S.raw.b=R;S.B={};S.bById={};const gl={};R.forEach(o=>{if(!o.空欄ID)return;const qid=o.問ID;if(o.語群)gl[qid]=o.語群;const b={cand:o.候補||"",id:o.空欄ID,qid,no:o.空欄,ans:o.正解の記号,word:o.正しい語句,src:o.出所};(S.B[qid]=S.B[qid]||[]).push(b);S.bById[b.id]=b});Object.keys(S.B).forEach(qid=>{const ch=String(gl[qid]||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(\S)．(.*)$/);return m?{k:m[1],w:m[2]}:{k:x,w:x}});S.B[qid].forEach(b=>{const c=b.cand?ch.filter(x=>b.cand.includes(x.k)):[];b.ch=c.length?c:ch})})}
+function setB(R){S.raw.b=R;S.B={};S.bById={};const gl={};R.forEach(o=>{if(!o.空欄ID)return;const qid=o.問ID;if(o.語群)gl[qid]=o.語群;const b={cand:o.候補||"",id:o.空欄ID,qid,no:o.空欄,ans:o.正解の記号,word:o.正しい語句,src:o.出所};(S.B[qid]=S.B[qid]||[]).push(b);S.bById[b.id]=b});Object.keys(S.B).forEach(qid=>{const ch=String(gl[qid]||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(\S)．(.*)$/);return m?{k:m[1],w:m[2]}:{k:x,w:x}});S.B[qid].forEach(b=>{const c=b.cand?ch.filter(x=>b.cand.includes(x.k)):[];b.ch=c.length?c:ch})});S.dv++}
 const OX=[{v:"○",t:"○"},{v:"×",t:"×"}];
 const KOPT={"正誤":["正","誤"],"○×":["○","×"],"当否":["当てはまる","当てはまらない"],"違反":["反する","反しない"]};
 function setK(R){S.raw.k=R;S.K={};S.kById={};S.skip={};S.P={};const pre={};R.forEach(k=>{if(!k.記述ID)return;if(k.型=="対象外"){S.skip[k.問ID]=k.本文;return}if(k.暫定){S.P[k.問ID]=1;pre[k.問ID]=k.前文}(S.K[k.問ID]=S.K[k.問ID]||[]).push(k)});
 Object.values(S.E).forEach(e=>{if(!e.items)return;const qid=e.問ID,p=pre[qid]!=null?pre[qid]:((S.K[qid]||[])[0]||{}).前文;S.P[qid]=1;delete S.skip[qid];S.K[qid]=e.items.map(x=>Object.assign({},x,{問ID:qid,前文:p!=null?p:(S.qById[qid]||{}).設問文||""}))});
-Object.values(S.K).forEach(a=>a.forEach(k=>S.kById[k.記述ID]=k))}
+Object.values(S.K).forEach(a=>a.forEach(k=>S.kById[k.記述ID]=k));S.dv++}
 function setE(list){S.E={};list.forEach(e=>{if(e&&e.問ID)S.E[e.問ID]=e});setK(S.raw.k)}
 function mergeE(list){let n=0;list.forEach(e=>{if(e&&e.問ID&&(!S.E[e.問ID]||e.mt>S.E[e.問ID].mt)){S.E[e.問ID]=e;n++}});if(n)setK(S.raw.k);return n}
 /* 重要度: S.I=取り込んだ暫定の値(版つき)、S.J=自分で付けた値(押した時刻つき。取り込み直しても残る) */
@@ -485,7 +567,7 @@ function mergeJ(list){let n=0;list.forEach(j=>{if(j&&j.id&&(!S.J[j.id]||j.mt>S.J
 const jList=()=>Object.values(S.J).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
 function impOf(id){const j=S.J[id];return String((j&&j.v)||S.I[id]||"")}
 function impP(id){const j=S.J[id];return!(j&&j.v)}
-function impQ(qid){const a=(S.K[qid]?S.K[qid].map(k=>k.記述ID):(S.byQ[qid]||[]).map(l=>l.肢ID)).map(impOf).filter(Boolean).sort();return a[0]||""}
+function impQ(qid){let m="";(S.K[qid]?S.K[qid].map(k=>k.記述ID):(S.byQ[qid]||[]).map(l=>l.肢ID)).forEach(i=>{const v=impOf(i);if(v&&(!m||v<m))m=v});return m}
 function impU(u){return u.t=="k"?impOf(u.k.記述ID):u.t=="l"?impOf(u.l.肢ID):impQ(u.q.問ID)}
 function impBox(id){return Imp.html(id,impOf(id),impP(id))}
 function impFil(a,f,by,val){const r=f?a.filter(x=>(val(x)||"0")==f):a.slice();return by=="i"?r.map((x,i)=>[val(x)||"9",i,x]).sort((p,q)=>p[0]<q[0]?-1:p[0]>q[0]?1:p[1]-q[1]).map(x=>x[2]):r}
@@ -496,188 +578,363 @@ function kOpts(k){if(k.型=="番号")return String(k.選択肢||"").split(/\r?\n
 function kText(k,v){if(!v)return"未回答";const o=kOpts(k).find(o=>o.v==v);return o?o.t:v}
 function kWarn(k){if(oldOf(k.記述ID))return"申告:要確認";const l=(S.byQ[k.問ID]||[]).find(l=>l.改正注意);return l?l.改正注意:""}
 function gOf(id){return S.G[id]||""}
-function pMark(k){return k.暫定?` <span class="wn">暫定(Claude の推定)${k.要確認?"・要確認":""}</span>`:""}
-function loadRec(){try{S.rec=JSON.parse(lsGet(KEY)||"[]")}catch(e){S.rec=[]}}
-function saveRec(){lsSet(KEY,JSON.stringify(S.rec));sumSoon()}
-function fillFilters(){const u=k=>[...new Set(S.Q.map(q=>q[k]).filter(Boolean))];const f=(id,a,all)=>{$(id).innerHTML='<option value="">'+all+'</option>'+a.map(x=>'<option>'+esc(x)+'</option>').join("")};f("#fl_subj",u("科目"),"科目");f("#wr_subj",u("科目"),"科目");f("#fl_year",u("年度"),"年度");f("#fl_field",u("分野"),"分野");fillTopic()}
-function fillTopic(){const fv=$("#fl_field").value,sv=$("#fl_subj").value,cur=$("#fl_topic").value;const a=[...new Set(S.Q.filter(q=>(!fv||q.分野==fv)&&(!sv||q.科目==sv)).map(q=>q.論点).filter(Boolean))];$("#fl_topic").innerHTML='<option value="">論点</option>'+a.map(x=>'<option>'+esc(x)+'</option>').join("");if(a.includes(cur))$("#fl_topic").value=cur}
+function pMark(k){return k.暫定?` <span class="wn mu">暫定${k.要確認?"・要確認":""}</span>`:""}
+const wMark=w=>w?` <span class="wn">⚠${/^自動/.test(w)?"自動":""}</span>`:"";
 
-function latest(){const m={};S.rec.forEach(r=>{if(r.res)m[r.lid]=r});return m}
-function declOf(id){let d="";S.rec.forEach(r=>{if(r.lid==id&&r.decl)d=r.decl});return d}
-function oldOf(id){return S.rec.some(r=>r.lid==id&&r.old)}
-function revOf(l){if(oldOf(l.肢ID))return"申告:要確認";return l.改正注意||""}
+/* ---- 記録。Rec は記録を1回だけなぞって作る索引(最新の結果・申告・改正の印)。前の版は1件ごとに全記録をなぞっていた ---- */
+const Rec={n:0,a:null,ver:0,lt:{},decl:{},old:new Set(),
+ix(){if(this.a!==S.rec||S.rec.length<this.n)this.reset();for(;this.n<S.rec.length;this.n++){const r=S.rec[this.n];if(r.res)this.lt[r.lid]=r;if(r.decl)this.decl[r.lid]=r.decl;if(r.old)this.old.add(r.lid);this.ver++}return this},
+reset(){this.a=S.rec;this.n=0;this.lt={};this.decl={};this.old=new Set();this.ver++},
+push(...r){S.rec.push(...r)},
+undo(list){const s=new Set(list);S.rec=S.rec.filter(r=>!s.has(r));saveRec()}};
+function loadRec(){const r=lsJson(KEY,[]);S.rec=Array.isArray(r)?r:[]}
+function saveRec(){if(!lsSet(KEY,JSON.stringify(S.rec)))Ui.toast("記録を保存できません(端末の空きが足りません)");sumSoon()}
+const latest=()=>Rec.ix().lt,declOf=id=>Rec.ix().decl[id]||"",oldOf=id=>Rec.ix().old.has(id);
+function revOf(l){return oldOf(l.肢ID)?"申告:要確認":l.改正注意||""}
 function truthOf(l){const d=declOf(l.肢ID);if(d==="正"||d==="誤")return{v:d,k:"申告"};const m=String(l.肢の正誤).match(/(申告|確定|推定):(正|誤)/);return m?{v:m[2],k:m[1]}:{v:null,k:""}}
-function banned(l){return /現行法で誤り/.test(revOf(l))}
+function banned(l){const r=revOf(l);return!!r&&/現行法で誤り/.test(r)}
 function warnQ(qid){return(S.byQ[qid]||[]).some(l=>!!revOf(l))||(S.K[qid]||[]).some(k=>oldOf(k.記述ID))}
 function kind(q){if(isNum(q.問ID))return"num";const t=q.問のタイプ||"";if(/個数/.test(t))return"cnt";if(/1か2|１か２/.test(t))return"ox";if(/2個|2つ|順不同/.test(t))return"multi";const ls=S.byQ[q.問ID]||[];if(ls.length&&!ls.every(l=>/^\d+$/.test(norm(l.肢記号))))return"ox";return"single"}
 function isBlankQ(q){return /空欄/.test(q.問のタイプ||"")&&(S.B[q.問ID]||[]).length>0}
 function off(q){return /１．０個|1．0個|1\.0個/.test(q.設問文)?1:0}
 function ansSet(q){return new Set((norm(q.正解).match(/\d/g)||[]))}
+function qLabel(q){return`${q.年度} ${q.科目} 第${q.問番号}問(${q.配点}点)`}
 
-function filteredQ(){const a=S.Q.filter(q=>(!$("#fl_subj").value||q.科目==$("#fl_subj").value)&&(!$("#fl_year").value||q.年度==$("#fl_year").value)&&(!$("#fl_field").value||q.分野==$("#fl_field").value)&&(!$("#fl_topic").value||q.論点==$("#fl_topic").value));return a.filter(q=>{const ls=S.byQ[q.問ID]||[];if(ls.some(banned))return false;if(!$("#sw_show").checked&&warnQ(q.問ID))return false;return true})}
+/* ---- 出題の単位 u = {t:"k"記述|"l"肢|"b"空欄|"bq"空欄の問|"q"問, q, …} ---- */
 function unitIds(u){if(u.t=="k")return[u.k.記述ID];if(u.t=="l")return[u.l.肢ID];if(u.t=="b")return[u.b.id];if(u.t=="bq")return S.B[u.q.問ID].map(b=>b.id);return[...new Set((S.byQ[u.q.問ID]||[]).map(l=>l.肢ID).concat((S.K[u.q.問ID]||[]).map(k=>k.記述ID)))]}
 function unitKey(u){return u.t=="k"?"k:"+u.k.記述ID:u.t=="l"?"l:"+u.l.肢ID:u.t=="b"?"b:"+u.b.id:"q:"+u.q.問ID}
-function unitsOf(qs){const byL=$("#fl_unit").value=="l",kn=$("#fl_blank").value=="k",U=[];qs.forEach(q=>{if(isBlankQ(q)){if(!kn)U.push({t:"q",q});else if(byL)S.B[q.問ID].forEach(b=>U.push({t:"b",q,b}));else U.push({t:"bq",q})}else if(byL){if(S.K[q.問ID])S.K[q.問ID].forEach(k=>U.push({t:"k",q,k}));else if(!S.skip[q.問ID])(S.byQ[q.問ID]||[]).forEach(l=>U.push({t:"l",q,l}))}else U.push({t:"q",q})});return U}
-function buildUnits(){const U=unitsOf(filteredQ()),lt=latest(),mode=$("#fl_mode").value;let r=U.filter(u=>{const ids=unitIds(u);if(mode=="new")return!ids.some(id=>lt[id]);if(mode=="wrong"&&u.t=="k"&&!lt[ids[0]])return(S.byQ[u.q.問ID]||[]).some(l=>lt[l.肢ID]&&lt[l.肢ID].res=="×");if(mode=="wrong")return ids.some(id=>lt[id]&&lt[id].res=="×");if(mode=="warn")return u.t=="k"?!!kWarn(u.k):u.t=="l"?!!revOf(u.l):warnQ(u.q.問ID);return true});if($("#sw_shuf").checked)r.sort(()=>Math.random()-.5);return impFil(r,$("#fl_imp").value,$("#fl_sort").value,impU)}
-function allIds(){return S.L.map(l=>({id:l.肢ID,warn:!!revOf(l)})).concat(Object.values(S.kById).filter(k=>k.型!="番号"||S.P[k.問ID]).map(k=>({id:k.記述ID,warn:!!kWarn(k),p:!!k.暫定}))).concat(Object.keys(S.bById).map(id=>({id,warn:false})))}
-function stats(){const lt=latest(),st=$("#sw_stat").checked;const c=[[0,0],[0,0]];allIds().forEach(x=>{const r=lt[x.id];if(!r)return;if(!st&&x.warn)return;const a=c[x.p?1:0];if(r.res=="○"){a[0]++;a[1]++}else if(r.res=="×")a[1]++});const f=(t,a)=>a[1]?`${t} ${Math.round(a[0]*100/a[1])}%(${a[0]}/${a[1]})`:"";$("#stat").textContent=[f("正答率",c[0]),f("暫定",c[1])].filter(Boolean).join(" ・ ");renderHead()}
+function unitsOf(qs,f){f=f||Filter.get();const byL=f.unit=="l",kn=f.blank=="k",U=[];qs.forEach(q=>{if(isBlankQ(q)){if(!kn)U.push({t:"q",q});else if(byL)S.B[q.問ID].forEach(b=>U.push({t:"b",q,b}));else U.push({t:"bq",q})}else if(byL){if(S.K[q.問ID])S.K[q.問ID].forEach(k=>U.push({t:"k",q,k}));else if(!S.skip[q.問ID])(S.byQ[q.問ID]||[]).forEach(l=>U.push({t:"l",q,l}))}else U.push({t:"q",q})});return U}
+function filteredQ(f){return S.Q.filter(q=>(!f.subj||q.科目==f.subj)&&(!f.year||q.年度==f.year)&&(!f.field||q.分野==f.field)&&(!f.topic||q.論点==f.topic)&&!(S.byQ[q.問ID]||[]).some(banned)&&(f.show||!warnQ(q.問ID)))}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function buildUnits(f){f=f||Filter.get();const U=unitsOf(filteredQ(f),f),lt=latest(),mode=f.mode;let r=mode=="all"?U:U.filter(u=>{const ids=unitIds(u);if(mode=="new")return!ids.some(id=>lt[id]);if(mode=="wrong"&&u.t=="k"&&!lt[ids[0]])return(S.byQ[u.q.問ID]||[]).some(l=>lt[l.肢ID]&&lt[l.肢ID].res=="×");if(mode=="wrong")return ids.some(id=>lt[id]&&lt[id].res=="×");if(mode=="warn")return u.t=="k"?!!kWarn(u.k):u.t=="l"?!!revOf(u.l):warnQ(u.q.問ID);return true});if(f.q)r=Find.filter(r,f.q);if(f.shuf)shuffle(r);return impFil(r,f.imp,f.sort,impU)}
+/* 本文の検索。全角・半角の違いを吸収し、空白で区切ると全部を含むものだけ */
+const Find={dv:-1,m:null,n:s=>String(s||"").normalize("NFKC").toLowerCase(),
+text(u){if(this.dv!=S.dv){this.dv=S.dv;this.m=new Map()}const k=u.t+unitKey(u);let t=this.m.get(k);if(t==null){t=this.n(u.t=="k"?u.k.本文+" "+u.q.論点:u.t=="l"?u.l.肢本文+" "+u.q.論点:u.t=="b"?u.b.word+" "+u.q.論点:u.q.設問文+" "+(S.byQ[u.q.問ID]||[]).map(l=>l.肢本文).join(" ")+" "+u.q.論点);this.m.set(k,t)}return t},
+filter(U,q){const w=this.n(q).split(/\s+/).filter(Boolean);return w.length?U.filter(u=>{const t=this.text(u);return w.every(x=>t.includes(x))}):U}};
 
-/* 学習の要約: 単位は出題の画面と同じ(いまの「肢別/問別」「空欄」の選び方)。「現行法で誤り」の問は出題と同じく数えない */
-function study(){const old=new Set(S.rec.filter(r=>r.old).map(r=>r.lid));const qs=S.Q.filter(q=>!(S.byQ[q.問ID]||[]).some(l=>!old.has(l.肢ID)&&/現行法で誤り/.test(l.改正注意||"")));return StudySummary.count(unitsOf(qs).map(u=>({subject:u.q.科目,ids:unitIds(u)})),S.rec)}
+/* ---- 今日の復習: 記録から予定を作る(予定は保存しない=記録があれば別の端末でも同じになる) ---- */
+const Review={
+unit(r){const id=r.lid;if(S.bById[id]){const b=S.bById[id];return S.qById[b.qid]?{t:"b",q:S.qById[b.qid],b}:null}
+const k=S.kById[id];if(k)return S.qById[k.問ID]?{t:"k",q:S.qById[k.問ID],k}:null;
+const l=S.lById[id];if(!l)return null;const q=S.qById[l.問ID];if(!q)return null;
+return S.K[q.問ID]||S.skip[q.問ID]||isBlankQ(q)?{t:"q",q}:{t:"l",q,l}},
+key:"",map:null,
+plan(){Rec.ix();const key=Rec.ver+"|"+S.dv;if(this.map&&this.key==key)return this.map;const ev=new Map(),un=new Map();
+S.rec.forEach(r=>{if(r.res!="○"&&r.res!="×")return;let u=un.get(r.lid);if(u===undefined){u=this.unit(r);un.set(r.lid,u)}if(!u)return;const k=unitKey(u);let e=ev.get(k);if(!e)ev.set(k,e={u,a:[]});
+const z=e.a[e.a.length-1];if(u.t=="q"&&z&&z.t==r.t){if(r.res=="×")z.ok=false;return}e.a.push({t:r.t,day:Srs.day(String(r.t)),ok:r.res=="○"})});
+const m=new Map(),bad={};ev.forEach((e,k)=>{const q=e.u.q.問ID;if(bad[q]===undefined)bad[q]=(S.byQ[q]||[]).some(banned);if(bad[q])return;const s=Srs.plan(e.a);if(s)m.set(k,{u:e.u,s})});this.key=key;this.map=m;return m},
+due(day){const t=day||Srs.today(),a=[];this.plan().forEach(x=>{if(x.s.due<=t)a.push([impU(x.u)||"9",x.s.due,x.s.lv,a.length,x.u])});return a.sort((p,q)=>p[0]<q[0]?-1:p[0]>q[0]?1:p[1]-q[1]||p[2]-q[2]||p[3]-q[3]).map(x=>x[4])},
+counts(){const o={};this.plan().forEach(x=>{o[x.s.due]=(o[x.s.due]||0)+1});return o}};
+
+/* ---- 学習の要約と、今日の画面の数。1回数えて両方に使う ---- */
 let sumT=null;
+function study(){const f=Filter.get();const items=unitsOf(S.Q.filter(q=>!(S.byQ[q.問ID]||[]).some(banned)),f);
+const o=StudySummary.count(items.map(u=>({subject:u.q.科目,ids:unitIds(u)})),S.rec);o.unit=f.unit=="q"?"問":"肢";return o}
 function sumSave(){clearTimeout(sumT);sumT=null;if(!document.body.dataset.ready||!S.Q.length)return null;const o=study();StudySummary.store(o);return o}
 function sumSoon(){clearTimeout(sumT);sumT=setTimeout(sumSave,1500)}
 const sumFlush=()=>{if(sumT)sumSave()};
-window.addEventListener("pagehide",sumFlush);document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden")sumFlush()});
-function renderHead(){const h=$("#head"),n=S.list.length;$("#s_q").classList.toggle("run",!!n);Ui.show(h,!!S.Q.length);if(!S.Q.length)return;const o=study(),sj=$("#fl_subj").value,c=sj?o.subjects.find(s=>s.name==sj)||{solved:0,total:0,correct:0,weak:0}:Object.assign({weak:o.weak},o.all);h.innerHTML=Progress.head({pos:n?[S.i+1,n]:null,today:o.today,label:sj||"全科目",count:c})}
-const stCls=(ids,lt)=>{const r=ids.map(i=>lt[i]&&lt[i].res);return r.includes("×")?"st-ng":r.includes("○")?"st-ok":"st-no"},resCls=r=>r=="○"?"st-ok":r=="×"?"st-ng":"st-no";
-function show(id){$$("section").forEach(s=>s.classList.toggle("on",s.id=="s_"+id));$$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.s==id));if(id=="wr")renderWr();if(id=="q")stats();INK.vis(id=="q")}
-$$("nav button").forEach(b=>b.onclick=()=>show(b.dataset.s));
-$("#fl_field").onchange=fillTopic;$("#fl_subj").onchange=()=>{fillTopic();renderHead()};$("#fl_unit").onchange=savePref;$("#fl_blank").onchange=savePref;
+window.addEventListener("pagehide",()=>{sumFlush();Mock.keep()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden"){sumFlush();Mock.keep()}});
 
-const gid=o=>o.ID||o.肢ID||o.問ID;
-function mergeById(old,add,key){const m=new Map(old.map(o=>[key(o),o]));add.forEach(o=>m.set(key(o),o));return[...m.values()]}
-function mergeByQ(old,add){const ids=new Set(add.map(o=>o.問ID));return old.filter(o=>!ids.has(o.問ID)).concat(add)}
-function addRec(R){const k=r=>[r.t,r.lid,r.mine,r.res,r.decl,r.old].join("|"),seen=new Set(S.rec.map(k));R.forEach(r=>{if(!seen.has(k(r))){seen.add(k(r));S.rec.push(r)}});S.rec.sort((a,b)=>String(a.t).localeCompare(String(b.t)));saveRec()}
-async function putData(d,add){
-if(d.q.length||d.l.length){const q=add?mergeById(S.raw.q,d.q,o=>o.問ID):(d.q.length?d.q:S.raw.q),l=add?mergeByQ(S.raw.l,d.l):(d.l.length?d.l:S.raw.l);q.sort((a,b)=>(Number(b.年度)||0)-(Number(a.年度)||0));setData(q,l);await saveData(KQ,q);await saveData(KL,l)}
-if(d.g.length){const g=add?mergeById(S.raw.g,d.g,gid):d.g;setG(g);await saveData(KG,g)}
-if(d.b.length){const b=add?mergeByQ(S.raw.b,d.b):d.b;setB(b);await saveData(KB,b)}
-if(d.k&&d.k.length){const k=add?mergeByQ(S.raw.k,d.k):d.k;setK(k);await saveData(KK,k)}}
-async function readCSVs(id,need){let out=[];for(const f of await Pick.read(id.slice(1))){const o=toObjs(parseCSV(f.text));if(o.length&&!need.every(k=>k in o[0]))throw new Error(f.name+" に "+need[0]+" の列がありません");out=out.concat(o)}return out}
-$("#go_imp").onclick=async()=>{try{$("#imp_msg").textContent="読み込み中";const add=$("#sw_add").checked;const d={q:await readCSVs("#f_q",["問ID","設問文"]),l:await readCSVs("#f_l",["肢ID"]),g:await readCSVs("#f_g",["根拠"]),b:await readCSVs("#f_b",["空欄ID"]),k:await readCSVs("#f_k",["本文","記述ID"])};const im={};(await readCSVs("#f_i",["重要度","記述ID"])).forEach(x=>{const v=norm(x.重要度).trim();if(x.記述ID&&/^[123]$/.test(v))im[x.記述ID]=v});const R=(await readCSVs("#f_r",["日時"])).map(x=>({t:x.日時,lid:x.肢ID,mine:x["自分の○×"],res:x.結果,flag:x.要確認,decl:x.自己申告の正誤,memo:x.メモ,old:x["⚠改正で古い"],qid:x.問ID}));const fa=(await Pick.read("f_all"))[0];if(fa){const j=JSON.parse(fa.text.replace(/^\uFEFF/,""));if(j.app!="tanto")throw new Error("全データのファイルではありません");await putData({q:j.q||[],l:j.l||[],g:j.g||[],b:j.b||[],k:j.k||[]},add);if((j.q||[]).length)lsSet(KD,String(j.dver||j.ver||""));if(mergeE(j.e||[]))await saveData(KE,Object.values(S.E));if(j.i&&j.i.m&&Object.keys(j.i.m).length){setI(j.i);await saveData(KI1,S.raw.i)}if(mergeJ(j.j||[]))await saveData(KJ,jList());addRec(j.rec||[])}await putData(d,add);if(Object.keys(im).length){setI({ver:now(),m:add?Object.assign({},S.I,im):im});await saveData(KI1,S.raw.i)}if(d.q.length||d.l.length||d.k.length)lsSet(KD,now());addRec(R);Pick.clear(["f_q","f_l","f_g","f_b","f_k","f_i","f_r","f_all"]);showCount()}catch(e){$("#imp_msg").textContent="読み込めません: "+e.message}};
-function showCount(){$("#imp_msg").textContent=`問${S.Q.length} 肢${S.L.length} 根拠${Object.keys(S.G).length} 空欄${Object.keys(S.bById).length} 記述${Object.keys(S.kById).length} 重要度${Object.keys(S.I).length} 記録${S.rec.length}`}
-const eList=()=>Object.values(S.E).sort((a,b)=>String(a.問ID).localeCompare(String(b.問ID)));
-const allData=()=>({app:"tanto",ver:VER,dver:lsGet(KD)||"",q:S.raw.q,l:S.raw.l,g:S.raw.g,b:S.raw.b,k:S.raw.k,e:eList(),i:S.raw.i,j:jList(),rec:S.rec});
-$("#go_all").onclick=()=>saveFile("tanto_all_"+now()+".json",JSON.stringify(allData()),"application/json");
+const Home={
+model(){const o=sumSave(),f=Filter.get(),lt=latest(),by=new Map(),days=new Set();
+S.rec.forEach(r=>{if(r.res)days.add(String(r.t).slice(0,8))});const dn=new Set([...days].map(Srs.day)),d=Srs.today();let st=0;for(let x=dn.has(d)?d:d-1;dn.has(x);x--)st++;
+unitsOf(S.Q.filter(q=>!(S.byQ[q.問ID]||[]).some(banned)),f).forEach(u=>{const s=u.q.科目,k=u.q.分野||"その他";if(!by.has(s))by.set(s,new Map());const m=by.get(s);if(!m.has(k))m.set(k,{name:k,solved:0,correct:0,total:0});const c=m.get(k);c.total++;const rs=unitIds(u).map(i=>lt[i]).filter(Boolean);if(rs.length){c.solved++;if(rs.every(r=>r.res=="○"))c.correct++}});
+const subs=[...by].map(([name,m])=>({name,fields:[...m.values()]}));subs.sort((a,b)=>(Exam.ORDER.indexOf(a.name)+99)%99-(Exam.ORDER.indexOf(b.name)+99)%99);
+return{v:1,d,n:S.Q.length,today:o?o.today:{solved:0,correct:0},all:o?o.all:null,streak:st,sch:Review.counts(),subs,run:Mock.saved()?Mock.brief():null}},
+draw(m){const d=Srs.today(),t=m.d==d?m.today:{solved:0,correct:0};let due=0,d1=0,d7=0;Object.entries(m.sch).forEach(([k,n])=>{if(k<=d)due+=n;else if(k==d+1)d1+=n;if(k>d&&k<=d+7)d7+=n});
+const sum=(a,k)=>a.reduce((x,f)=>x+f[k],0);
+$("#home").innerHTML=(m.run?Ui.card(`<div class="row sp"><span>${esc(m.run)}</span>${Btn.html("本番の続き",{id:"go_resume"})}</div>`):"")
++Ui.card(`<div class="row sp num"><span>今日 <b class="big">${t.solved}</b>${t.solved?` <span class="ok">○${t.correct}</span> <span class="mu">${Math.round(t.correct*100/t.solved)}%</span>`:""}</span>${m.streak>1?`<span><b class="big">${m.streak}</b>日連続</span>`:""}</div>${d1||d7?`<div class="mu num">復習の予定 明日 ${d1} ・ 7日以内 ${d7}</div>`:""}`)
++`<div class="map">`+m.subs.map(s=>{const a=sum(s.fields,"solved"),c=sum(s.fields,"correct"),n=sum(s.fields,"total");return Ui.card(`<div class="row sp"><h2>${esc(s.name)}</h2><span class="mu num">${a?Math.round(c*100/a)+"% ・ ":""}${a}/${n}</span></div><div class="hm">${s.fields.map(f=>HeatMap.tile(f.name,f,`data-subj="${esc(s.name)}" data-field="${esc(f.name)}"`)).join("")}</div>`,"stack")}).join("")+`</div>`;
+this.bar=m.n?due?Bar.main(`今日の復習 <span class="num">${due}</span>`,"go_rev",{raw:1}):Bar.main("新しい問を解く","go_new"):Bar.main("データを入れる","go_data")},
+bar:"",
+render(){if(!S.Q.length){this.draw({n:0,d:Srs.today(),today:{solved:0,correct:0},sch:{},subs:[],streak:0});return}const m=this.model();lsSet(KH,JSON.stringify(m));this.draw(m)}};
+const SET=20; /* 今日の復習・弱点の地図・新しい問は、1回20件ずつ */
+function chunk(title,get){const all=get();if(!all.length){Ui.toast("出題なし");return}Run.start(all.slice(0,SET),{title,more:()=>{const r=get();return r.length?{n:r.length,go:()=>chunk(title,get)}:null}})}
+const goReview=()=>chunk("今日の復習",()=>Review.due());
+const goNew=()=>chunk("新しい問",()=>buildUnits(Object.assign(Filter.base(),{mode:"new",sort:"i"})));
+/* 分野: 最新が誤り → 未回答(重要度順) → 前に解いたのが古い順。今日もう解いたものは最後 */
+function goField(subj,field){chunk(subj+" "+field,()=>{const lt=latest(),d=now().slice(0,8),f=Object.assign(Filter.base(),{subj});return buildUnits(f).filter(u=>(u.q.分野||"その他")==field).map((u,i)=>{const rs=unitIds(u).map(x=>lt[x]).filter(Boolean),t=rs.reduce((a,r)=>r.t>a?String(r.t):a,"");return[t.slice(0,8)==d?3:rs.some(r=>r.res=="×")?0:rs.length?2:1,rs.length?t:impU(u)||"9",i,u]}).filter(x=>x[0]<3).sort((a,b)=>a[0]-b[0]||(a[1]<b[1]?-1:a[1]>b[1]?1:a[2]-b[2])).map(x=>x[3])})}
 
-$("#go_start").onclick=()=>{S.list=buildUnits();S.i=0;resetAns();renderQ();stats();window.scrollTo(0,0);INK.fit()};
-function resetAns(){S.ans={};S.graded=false;S.cnt="";S.lastRes=null}
+/* ---- 一覧(絞り込み) ---- */
+const Filter={ids:["subj","year","field","topic","mode","imp","sort","unit","blank"],
+get(){const o={};this.ids.forEach(i=>o[i]=$("#fl_"+i).value||"");o.show=$("#sw_show").checked;o.shuf=$("#sw_shuf").checked;o.q=$("#fl_q").value.trim();return o},
+base(){const f=this.get();return{subj:"",year:"",field:"",topic:"",mode:"all",imp:"",sort:"",unit:f.unit,blank:f.blank,show:f.show,shuf:false,q:""}}};
+function fillFilters(){const u=k=>[...new Set(S.Q.map(q=>q[k]).filter(Boolean))],f=(id,a,all)=>{const e=$(id),v=e.value;e.innerHTML='<option value="">'+all+"</option>"+a.map(x=>"<option>"+esc(x)+"</option>").join("");if(a.includes(v))e.value=v};f("#fl_subj",u("科目"),"科目");f("#fl_year",u("年度"),"年度");fillField()}
+function fillField(){const sv=$("#fl_subj").value,e=$("#fl_field"),v=e.value,a=[...new Set(S.Q.filter(q=>!sv||q.科目==sv).map(q=>q.分野).filter(Boolean))];e.innerHTML='<option value="">分野</option>'+a.map(x=>"<option>"+esc(x)+"</option>").join("");if(a.includes(v))e.value=v;fillTopic()}
+function fillTopic(){const fv=$("#fl_field").value,sv=$("#fl_subj").value,e=$("#fl_topic"),cur=e.value,a=[...new Set(S.Q.filter(q=>(!fv||q.分野==fv)&&(!sv||q.科目==sv)).map(q=>q.論点).filter(Boolean))];e.innerHTML='<option value="">論点</option>'+a.map(x=>"<option>"+esc(x)+"</option>").join("");if(a.includes(cur))e.value=cur}
+const stCls=(ids,lt)=>{let r="st-no";for(const i of ids){const x=lt[i]&&lt[i].res;if(x=="×")return"st-ng";if(x=="○")r="st-ok"}return r},resCls=r=>r=="○"?"st-ok":r=="×"?"st-ng":"st-no";
+const List={U:[],max:50,
+bar(){return Bar.main(`解く <span class="num">${this.U.length}</span>`,"go_start",{raw:1,attr:this.U.length?"":"disabled"})},
+render(keep){if(!keep)this.max=50;const lt=latest(),ans=$("#sw_ans").checked;this.U=buildUnits();$("#ls_n").textContent=this.U.length+"件";
+$("#ls").innerHTML=this.U.slice(0,this.max).map((u,i)=>this.card(u,i,lt,ans)).join("")+(this.U.length>this.max?Btn.html("次の50件",{id:"ls_more",wide:1}):"");if(Scr.cur=="list")Bar.set(this.bar())},
+card(u,i,lt,ans){const q=u.q,meta=`<div class="meta">${esc(q.年度)} ${esc(q.科目)} 第${esc(q.問番号)}問 ${esc(q.論点)} ${esc(q.小分類||"")}</div>`;let h;
+if(u.t=="k")h=`<b>${esc(u.k.記号)}</b> ${esc(u.k.本文)}${wMark(kWarn(u.k))}${pMark(u.k)}`+(ans?`<div>正解: ${esc(kText(u.k,u.k.正解))}</div>${gOf(u.k.記述ID)?Ui.text(gOf(u.k.記述ID)):""}`:"");
+else if(u.t=="l")h=`<b>${esc(u.l.肢記号)}</b> ${esc(u.l.肢本文)}${wMark(revOf(u.l))}`+(ans?`<div>${esc(u.l.肢の正誤)}</div>${gOf(u.l.肢ID)?Ui.text(gOf(u.l.肢ID)):""}<div class="mu">${esc(u.l.正誤の根拠)}</div>`:"");
+else if(u.t=="b")h=`<b>空欄${esc(u.b.no)}</b>`+(ans?` ${esc(u.b.ans)} ${esc(u.b.word)}`:"");
+else h=`<div class="cl">${esc(Ui.plain(q.設問文))}</div>`+(ans?`<div>答え ${esc(q.正解)}</div>${gOf(q.問ID)?Ui.text(gOf(q.問ID)):""}`:"");
+return`<div class="card it ${stCls(unitIds(u),lt)}" role="button" tabindex="0" data-i="${i}">${meta}${h}${ans&&(u.t=="k"||u.t=="l")?impBox(u.t=="k"?u.k.記述ID:u.l.肢ID):""}</div>`},
+start(i){Run.start(this.U,{title:"一覧",i:i||0,back:"list"})}};
 
-function qLabel(q){return`${q.年度} ${q.科目} 第${q.問番号}問(${q.配点}点)`}
-function wBadge(l){const r=revOf(l);return r?` <span class="wn">⚠${/^自動/.test(r)?"自動":""}</span>`:""}
-function chHtml(b,name,sel){return b.ch.map(c=>`<label class="o ${sel==c.k?"sel":""}"><input type="radio" name="${name}" data-k="${esc(c.k)}" ${sel==c.k?"checked":""}> <b>${esc(c.k)}</b> ${esc(c.w)}</label>`).join("")}
-function kHtml(k){const a=S.ans[k.記述ID]||"",w=kWarn(k);return`<div class="ox"><div class="q"><b>${esc(k.記号)}</b> ${esc(k.本文)}${w?` <span class="wn">⚠${/^自動/.test(w)?"自動":""}</span>`:""}${pMark(k)}</div>${Choice.btns(k.記述ID,kOpts(k),a)}</div>`}
-function navHtml(){return`<div class="row">${Btn.html("採点",{id:"go_grade"})}${Btn.html("前へ",{kind:"sub",id:"go_prev"})}${Btn.html("次へ",{kind:"sub",id:"go_next"})}</div><div id="res"></div>`}
-function renderQ(){renderHead();const box=$("#qbox");if(!S.list.length){box.innerHTML='<div class="card mu">出題なし</div>';INK.key(null);return}const u=S.list[S.i],q=u.q;
-let h=`<div class="card"><div class="mu">${esc(qLabel(q))} ${warnQ(q.問ID)?'<span class="wn">⚠</span>':""}</div><div class="q">${esc(u.t=="k"?u.k.前文:q.設問文)}</div></div><div class="card">`;
-if(u.t=="k"){h+=kHtml(u.k)+impBox(u.k.記述ID)+(S.P[q.問ID]?`<div class="row">${Btn.html("直す",{kind:"sub",id:"go_edit"})}</div>`:"")}
-else if(u.t=="l"){const l=u.l,a=S.ans[l.肢ID]||"";h+=`<div class="ox"><div class="q"><b>${esc(l.肢記号)}</b> ${esc(l.肢本文)}${wBadge(l)}</div>${Choice.btns(l.肢ID,OX,a)}</div>`+impBox(l.肢ID)}
-else if(u.t=="b"){h+=`<div><b>空欄${esc(u.b.no)}</b></div>`+chHtml(u.b,"bk",S.ans[u.b.id])}
-else if(u.t=="bq"){S.B[q.問ID].forEach(b=>{h+=`<div class="bl"><b>${esc(b.no)}</b> <select data-b="${esc(b.id)}"><option value=""></option>${b.ch.map(c=>`<option value="${esc(c.k)}" ${S.ans[b.id]==c.k?"selected":""}>${esc(c.k)} ${esc(c.w)}</option>`).join("")}</select></div>`})}
-else if(kind(q)=="num"){h+=S.K[q.問ID].map(kHtml).join("<hr>")}
-else{const ls=S.byQ[q.問ID]||[],k=kind(q);ls.forEach(l=>{if(k=="ox"||k=="cnt"){const a=S.ans[l.肢ID]||"";h+=`<div class="ox"><b>${esc(l.肢記号)}</b> ${esc(l.肢本文)}${wBadge(l)}<br>${Choice.btns(l.肢ID,OX,a)}</div><hr>`}else{const sel=S.ans[l.肢ID];h+=`<label class="o ${sel?"sel":""}"><input type="${k=="multi"?"checkbox":"radio"}" name="c" data-l="${esc(l.肢ID)}" ${sel?"checked":""}> <b>${esc(l.肢記号)}</b> ${esc(l.肢本文)}${wBadge(l)}</label>`}});
-if(k=="cnt"){const n=ls.filter(l=>S.ans[l.肢ID]=="○").length;h+=`<div class="row">答え <select id="cnt_sel"><option value=""></option>${[1,2,3,4,5,6].map(i=>`<option ${S.cnt==i?"selected":""}>${i}</option>`).join("")}</select><span class="mu">○=${n}個 → ${n+off(q)}</span></div>`}}
-h+=`</div>`+navHtml();box.innerHTML=h;
-Choice.bind(box,(id,v)=>{S.ans[id]=v;if(u.t=="q"&&kind(q)=="cnt"){const n=(S.byQ[q.問ID]||[]).filter(l=>S.ans[l.肢ID]=="○").length;S.cnt=n+off(q)}renderQ()});
-$$("#qbox input[name=c]").forEach(b=>b.onchange=()=>{const ls=S.byQ[q.問ID]||[];if(kind(q)!="multi")ls.forEach(l=>delete S.ans[l.肢ID]);if(b.checked)S.ans[b.dataset.l]=1;else delete S.ans[b.dataset.l];$$("#qbox label.o").forEach(x=>x.classList.toggle("sel",x.querySelector("input").checked))});
-$$("#qbox input[name=bk]").forEach(b=>b.onchange=()=>{S.ans[u.b.id]=b.dataset.k;$$("#qbox label.o").forEach(x=>x.classList.toggle("sel",x.querySelector("input").checked))});
-$$("#qbox select[data-b]").forEach(s=>s.onchange=()=>{S.ans[s.dataset.b]=s.value});
-const cs=$("#cnt_sel");if(cs)cs.onchange=()=>S.cnt=cs.value;
-$("#go_grade").onclick=grade;const ge=$("#go_edit");if(ge)ge.onclick=()=>editK(q);$("#go_prev").onclick=()=>{if(S.i>0){S.i--;resetAns();renderQ()}};$("#go_next").onclick=()=>{if(S.i<S.list.length-1){S.i++;resetAns();renderQ()}};
-INK.key(unitKey(u));if(S.lastRes)renderRes();INK.fit()}
+/* ---- 画面の切り替え ---- */
+const Scr={cur:"",
+go(id){const deep=id=="run"||id=="res",was=this.cur;if(Ink.on)Ink.set(false);this.cur=id;$$("section").forEach(s=>s.classList.toggle("on",s.id=="s_"+id));$$("nav button").forEach(b=>{const on=b.dataset.s==id;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});document.body.classList.toggle("run",id=="run");
+if(id=="home"){if(Boot.ready)Home.render();Bar.set(Home.bar)}else if(id=="list")List.render(was=="run");else if(id=="exam")Mock.renderPick();else if(id=="data"){showCount();syncBox();Bar.set(Bar.main("ドライブと同期","go_sync",syncing?{attr:"disabled"}:{}))}
+if(id!="run"){Ink.key(null);Ink.fit()}
+if(deep&&!(history.state&&history.state.deep))try{history.pushState({deep:1},"")}catch(e){}
+if(!(id=="list"&&was=="run"))window.scrollTo(0,0);else window.scrollTo(0,this.y||0)},
+/* 戻る(端末の戻るボタンと同じ動き) */
+back(){if(history.state&&history.state.deep)history.back();else this.up()},
+up(){if(this.cur=="run")Run.leave();else if(this.cur=="res")this.go(Mock.from||"exam")}};
+window.addEventListener("popstate",()=>Scr.up());
+/* 起動中に押した操作は、データがそろってから動かす */
+const Boot={ready:false,q:[],when(fn){if(this.ready)fn();else{this.q=[fn];Ui.toast("読み込み中")}},done(){this.ready=true;const q=this.q;this.q=[];q.forEach(f=>f())}};
+const CLICK={go_rev:goReview,go_new:goNew,go_data:()=>Scr.go("data"),go_start:()=>List.start(0),go_resume:()=>Mock.resume(),go_sync:()=>doSync(),go_exam:()=>Mock.begin(),
+r_end:()=>Scr.back(),r_pos:()=>Run.pos(),r_prev:()=>Run.move(-1),r_next:()=>Run.next(),go_grade:()=>Run.grade(),r_flag:()=>Run.flag(),go_mark:()=>Mock.finish(),go_again:()=>Run.again(),go_more:()=>{const m=Run.more;m&&m.go()},go_done:()=>Scr.back(),go_wrong:()=>Mock.view(null),
+ls_more:()=>{List.max+=50;List.render(true)},go_drop:()=>{if(confirm("途中の本番を消します")){Mock.drop();Mock.renderPick()}}};
+document.addEventListener("click",e=>{const b=e.target.closest("button[id],nav button,[data-field],.it");if(!b||b.disabled)return;
+if(b.dataset.s)return void Scr.go(b.dataset.s);if(b.dataset.field!=null)return void Boot.when(()=>goField(b.dataset.subj,b.dataset.field));
+if(b.classList.contains("it")){if(e.target.closest(".imp")||String(getSelection()))return;Scr.y=scrollY;List.start(+b.dataset.i);return}
+const f=CLICK[b.id];if(f){Scr.y=scrollY;Boot.when(f)}});
 
-const KTYPES=[["正誤","正/誤"],["○×","○/×"],["当否","当てはまる/当てはまらない"],["違反","反する/反しない"],["番号","語句などを選ぶ"]];
-function editK(q){const qid=q.問ID;let n=0;INK.key(null);INK.vis(false);
-const done=()=>{INK.vis(true);resetAns();renderQ();stats()};
-const apply=async items=>{S.E[qid]={問ID:qid,mt:Date.now(),items};setK(S.raw.k);await saveData(KE,Object.values(S.E));sumSoon();
-const at=S.list.findIndex(u=>u.t=="k"&&u.q.問ID==qid);if(at>=0){const cur=S.i-at,rest=S.list.filter(u=>!(u.t=="k"&&u.q.問ID==qid)),nu=(S.K[qid]||[]).map(k=>({t:"k",q,k}));rest.splice(at,0,...nu);S.list=rest;S.i=Math.max(0,Math.min(at+Math.max(0,Math.min(cur,nu.length-1)),rest.length-1))}done()};
-KEdit.open($("#qbox"),{items:(S.K[qid]||[]).map(k=>({記述ID:k.記述ID,記号:k.記号,本文:k.本文,型:k.型,正解:k.正解,選択肢:k.選択肢||"",暫定:k.暫定||"",要確認:k.要確認||""})),types:KTYPES,opts:kOpts,newId:()=>qid+"-u"+Date.now().toString(36)+(n++),
-onSave:apply,onCancel:done,onReset:()=>{if(confirm("直した内容を消して、元の暫定に戻します"))apply(null)}});window.scrollTo(0,0)}
+/* ---- 採点。画面を持たない: 答え(it.ans・it.cnt)から 結果の行・全体の正否・残す記録を作る ---- */
+function judge(u,it,t){const q=u.q,A=it.ans,rows=[],recs=[];let ok=true,a=null;
+const rec=(lid,mine,res,flag)=>recs.push({t,lid,mine,res,flag:flag||"",decl:"",memo:"",old:"",qid:q.問ID}),fl=(res,tr)=>res=="不明"||tr.k=="推定"?"要確認":"";
+if(u.t=="k"||(u.t=="q"&&kind(q)=="num")){const ks=u.t=="k"?[u.k]:S.K[q.問ID];ks.forEach(k=>{const mine=A[k.記述ID]||"",res=mine?(mine==k.正解?"○":"×"):"";if(res!="○")ok=false;if(res)rec(k.記述ID,mine,res);rows.push({k,mine,res})});a={kind:"num",hits:rows.filter(r=>r.res=="○").length,n:rows.length,full:ok}}
+else if(u.t=="l"){const l=u.l,tr=truthOf(l),mine=A[l.肢ID]||"";let res="";if(tr.v&&mine)res=((tr.v=="正")==(mine=="○"))?"○":"×";else res=mine?"不明":"";if(res)rec(l.肢ID,mine,res,fl(res,tr));rows.push({l,mine,res,tr});ok=res=="○"}
+else if(u.t=="b"||u.t=="bq"){(u.t=="b"?[u.b]:S.B[q.問ID]).forEach(b=>{const mine=A[b.id]||"",res=mine&&mine==b.ans?"○":"×";if(res!="○")ok=false;rec(b.id,mine,res);rows.push({b,mine,res})})}
+else{const k=kind(q),as=ansSet(q);(S.byQ[q.問ID]||[]).forEach(l=>{const tr=truthOf(l);let mine="",res="";if(k=="ox"||k=="cnt"){mine=A[l.肢ID]||"";if(tr.v&&mine)res=((tr.v=="正")==(mine=="○"))?"○":"×";else res=mine?"不明":""}else{const sel=!!A[l.肢ID];mine=sel?"選":"";const sym=norm(l.肢記号),exp=(as.size&&/^\d$/.test(sym))?as.has(sym):(tr.v=="正");res=(sel===exp)?"○":"×"}
+if(res=="×"||(k=="ox"&&!res))ok=false;rows.push({l,mine,res,tr});if(res)rec(l.肢ID,mine,res,fl(res,tr))});if(k=="cnt")ok=String(it.cnt)==String(norm(q.正解).match(/\d/)||"");
+a={kind:k,hits:k=="ox"?rows.filter(r=>r.res=="○").length:rows.filter(r=>r.mine&&r.res=="○").length,sel:rows.filter(r=>r.mine).length,full:ok}}
+return{ok,rows,recs,a}}
+const answered=it=>!!it.cnt||Object.values(it.ans).some(Boolean);
 
-function grade(){const u=S.list[S.i],q=u.q,t=now(),rows=[];let ok=true;
-if(u.t=="k"||(u.t=="q"&&kind(q)=="num")){(u.t=="k"?[u.k]:S.K[q.問ID]).forEach(k=>{const mine=S.ans[k.記述ID]||"",res=mine?(mine==k.正解?"○":"×"):"";if(res!="○")ok=false;if(res)S.rec.push({t,lid:k.記述ID,mine,res,flag:"",decl:"",memo:"",old:"",qid:q.問ID});rows.push({k,mine,res})})}
-else if(u.t=="l"){const l=u.l,tr=truthOf(l),mine=S.ans[l.肢ID]||"";let res="";if(tr.v&&mine)res=((tr.v=="正")==(mine=="○"))?"○":"×";else res=mine?"不明":"";if(res)S.rec.push({t,lid:l.肢ID,mine,res,flag:(res=="不明"||tr.k=="推定")?"要確認":"",decl:"",memo:"",old:"",qid:q.問ID});rows.push({l,mine,res,tr});ok=res=="○"}
-else if(u.t=="b"||u.t=="bq"){const bs=u.t=="b"?[u.b]:S.B[q.問ID];bs.forEach(b=>{const mine=S.ans[b.id]||"";const res=mine?(mine==b.ans?"○":"×"):"×";if(res!="○")ok=false;S.rec.push({t,lid:b.id,mine,res,flag:"",decl:"",memo:"",old:"",qid:q.問ID});rows.push({b,mine,res})})}
-else{const ls=S.byQ[q.問ID]||[],k=kind(q),as=ansSet(q);let okAll=true;ls.forEach(l=>{const tr=truthOf(l);let mine="",res="";if(k=="ox"||k=="cnt"){mine=S.ans[l.肢ID]||"";if(tr.v&&mine)res=((tr.v=="正")==(mine=="○"))?"○":"×";else res=mine?"不明":""}else{const sel=!!S.ans[l.肢ID];mine=sel?"選":"";const sym=norm(l.肢記号);const exp=(as.size&&/^\d$/.test(sym))?as.has(sym):(tr.v=="正");res=(sel===exp)?"○":"×"}
-if(res=="×")okAll=false;rows.push({l,mine,res,tr});if(res)S.rec.push({t,lid:l.肢ID,mine,res,flag:(res=="不明"||tr.k=="推定")?"要確認":"",decl:"",memo:"",old:"",qid:q.問ID})});ok=okAll;if(k=="cnt")ok=String(S.cnt)==String(norm(q.正解).match(/\d/)||"")}
-saveRec();S.graded=true;S.lastRes={u,rows,ok};renderRes()}
+/* ---- 解く画面。kind = learn(1件ずつ採点)/exam(本番。採点は最後)/view(結果を見る) ---- */
+const newItem=u=>({u,ans:{},cnt:"",res:null,recs:[],ms:0,flag:false});
+const Run={kind:"",items:[],i:0,title:"",moreFn:null,more:null,to:"home",seen:new Set(),end:false,ov:false,lock:0,
+get it(){return this.items[this.i]},
+start(units,o){const items=o.items||units.map(newItem);if(!items.length){Ui.toast("出題なし");return}Object.assign(this,{kind:o.kind||"learn",items,i:Math.min(o.i||0,items.length-1),title:o.title||"",moreFn:o.more||null,more:null,to:o.back||"home",seen:new Set(),end:false,ov:false});Scr.go("run");this.render(true)},
+leave(){if(this.kind=="exam")Mock.keep();const to=this.to;this.kind="";this.items=[];Scr.go(to);if(to=="res")Mock.render()},
+move(d){if(this.kind=="exam")Mock.tick();const n=this.i+d;if(this.end||this.ov){this.end=this.ov=false;this.render(true);return}if(n<0)return;if(n>=this.items.length){if(this.kind=="exam"){this.ov=true;this.render(true)}else if(this.kind=="view")Scr.back();else{this.end=true;this.render(true)}return}this.i=n;this.render(true);if(this.kind=="exam")Mock.keep()},
+next(){if(Date.now()<this.lock)return;this.move(1)},
+jump(i){if(this.kind=="exam")Mock.tick();this.i=i;this.end=this.ov=false;this.render(true)},
+pos(){if(this.kind=="exam"){this.ov=!this.ov;this.render(true)}},
+flag(){this.it.flag=!this.it.flag;this.render();Mock.keep()},
+again(){const w=this.items.filter(x=>x.res&&!x.res.ok).map(x=>x.u);this.start(w,{title:this.title,more:this.moreFn,back:this.to})},
+/* 1つ選べば答えが決まる単位は、押した時に採点まで進む */
+quick(){const u=this.it.u;return this.kind=="learn"&&(u.t=="k"||u.t=="l"||u.t=="b")},
+two(){const u=this.it.u;return u.t=="l"?OX:u.t=="k"&&u.k.型!="番号"?kOpts(u.k):null},
+pick(id,v){const it=this.it,q=it.u.q;if(it.res)return;
+if(this.quick()){it.ans={[id]:v};this.lock=Date.now()+250;this.grade();return}
+const k=it.u.t=="q"?kind(q):"";if(k=="single"||k=="multi"){if(it.ans[id])delete it.ans[id];else{if(k=="single")it.ans={};it.ans[id]=1}}
+else if(id=="cnt")it.cnt=v;else{it.ans[id]=v;if(k=="cnt")it.cnt=String((S.byQ[q.問ID]||[]).filter(l=>it.ans[l.肢ID]=="○").length+off(q))}
+this.render();if(this.kind=="exam")Mock.keep()},
+grade(){const it=this.it,r=judge(it.u,it,now());it.res=r;it.recs=r.recs;Rec.push(...r.recs);saveRec();this.render();const at=this.i;if(r.ok&&$("#sw_auto").checked)setTimeout(()=>{if(this.kind=="learn"&&this.i==at&&this.it===it&&it.res)this.move(1)},650)},
+undo(){const it=this.it;Rec.undo(it.recs);it.recs=[];it.res=null;it.ans={};it.cnt="";this.render()},
+render(top){if(top)window.scrollTo(0,0);const n=this.items.length,it=this.it;
+$("#r_pos").textContent=this.end?this.title:`${this.i+1}/${n}`;$("#r_end").textContent=this.kind=="exam"?"中断":this.kind=="view"?"戻る":"終える";
+const c=this.items.reduce((a,x)=>{if(x.res)a[x.res.ok?0:1]++;else if(this.kind=="exam"&&answered(x))a[2]++;return a},[0,0,0]);
+$("#r_bar").innerHTML=Progress.bar(this.kind=="exam"?[["at",c[2]]]:[["ok",c[0]],["ng",c[1]]],n);if(this.kind!="exam"){$("#r_clock").textContent=this.end?"":this.title;$("#r_clock").className="mu"}else Mock.clock();
+Ui.show($("#ink_tg"),!this.end&&!this.ov);
+if(this.end){Ink.key(null);this.renderEnd(c);return}if(this.ov){Ink.key(null);this.renderOv();return}
+const q=it.u.q;if(it.fold===undefined){it.fold=this.seen.has(q.問ID)&&!Ink.has(unitKey(it.u));this.seen.add(q.問ID)}
+const box=$("#qbox");box.innerHTML=View.body(it,this.kind)+(it.res?View.result(it,this.kind):"");
+Choice.bind(box,(id,v)=>this.pick(id,v));box.querySelectorAll("select[data-b]").forEach(s=>s.onchange=()=>{it.ans[s.dataset.b]=s.value});
+const mo=box.querySelector(".more");if(mo)mo.onclick=()=>{it.fold=false;mo.closest(".pre").classList.remove("fold");Ink.fit()};const pre=box.querySelector(".pre.fold");if(pre){const t=pre.querySelector(".tx");if(t.scrollHeight<=t.clientHeight+56)pre.classList.remove("fold")}
+View.bind(box,it);Bar.set(this.bar());const bar=$("#bar");Choice.bind(bar,(id,v)=>this.pick(id,v));Ink.key(unitKey(it.u));Ink.fit()},
+bar(){const it=this.it,P=Btn.html("‹",{id:"r_prev",cls:"side",attr:'aria-label="前へ"'+(this.i?"":" disabled")}),N=Btn.html("›",{id:"r_next",cls:"side",attr:'aria-label="次へ"'});
+if(it.res){const none=this.kind=="view"&&!answered(it);return P+`<div class="vd in"><b class="big ${it.res.ok?"ok":none?"mu2":"ng"}">${it.res.ok?"○ 正解":it.pt?"△ 部分点":none?"未回答":"× 不正解"}</b>${this.kind=="view"?`<span class="mu num">${it.pt}/${it.u.q.配点}点 ・ ${Exam.span(it.ms)}</span>`:""}</div>`+Bar.main("次へ","r_next")}
+if(this.kind=="exam")return P+Btn.html("あとで",{id:"r_flag",cls:it.flag?"on":"",attr:`aria-pressed="${it.flag}"`})+Bar.main("次へ","r_next");
+const two=this.two();if(two){const id=it.u.t=="k"?it.u.k.記述ID:it.u.l.肢ID;return P+two.map(o=>Btn.html(o.t,{cls:"grow ans"+(o.t.length>2?" long":""),attr:`data-l="${esc(id)}" data-v="${esc(o.v)}"`})).join("")+N}
+if(this.quick())return P+'<span class="grow"></span>'+N;return P+Bar.main("採点","go_grade")+N},
+renderEnd(c){const w=this.items.map((x,i)=>[x,i]).filter(([x])=>x.res&&!x.res.ok),m=this.more=this.moreFn?this.moreFn():null,lt=latest(),a=c[0]+c[1];
+$("#qbox").innerHTML=Ui.card(`<div class="big num">${a}件 <span class="ok">○${c[0]}</span> <span class="ng">×${c[1]}</span>${a?` ${Math.round(c[0]*100/a)}%`:""}</div>${Progress.bar([["ok",c[0]],["ng",c[1]]],a)}${m&&w.length?Btn.html(`間違えた${w.length}件をもう一度`,{id:"go_again",wide:1}):""}`,"stack in")+w.map(([x,i])=>List.card(x.u,i,lt,true).replace("card it","card it w")).join("");
+$$("#qbox .it").forEach(e=>e.onclick=ev=>{if(ev.target.closest(".imp"))return;ev.stopPropagation();this.jump(+e.dataset.i)});
+Bar.set(m?Bar.main(`続ける <span class="num">${m.n}</span>`,"go_more",{raw:1}):w.length?Bar.main(`間違えた${w.length}件をもう一度`,"go_again"):Bar.main("終わる","go_done"));Ink.fit()},
+renderOv(){let s="";const n=this.items.filter(x=>!answered(x)).length;$("#qbox").innerHTML=Ui.card(this.items.map((x,i)=>{const q=x.u.q,h=q.科目!=s?`${s?"</div>":""}<b>${esc(q.科目)}</b><div class="ov">`:"";s=q.科目;return h+`<button type="button" data-j="${i}" class="num${answered(x)?" done":""}" aria-label="第${esc(q.問番号)}問">${esc(q.問番号)}${x.flag?" ⚑":""}</button>`}).join("")+"</div>"+(n?`<div class="num">未回答 ${n}</div>`:""),"stack");
+$$("#qbox [data-j]").forEach(b=>b.onclick=()=>this.jump(+b.dataset.j));Bar.set(Btn.html("‹",{id:"r_prev",cls:"side",attr:'aria-label="戻る"'})+Bar.main("採点する","go_mark"));Ink.fit()}};
 
+/* ---- 問題と結果の描き方 ---- */
 const AIM={a:"私の答えのどこが間違っているか(または引っかかったか)を、正解との違いから教えてください。",b:"この問題で引っかかりやすい点・間違えやすい点(ひっかけ)を教えてください。",c:"この論点をまったく知らない前提で、基礎から順に教えてください。"};
-function aiMode(){const e=$("#ai_mode");return e?e.value:(pref().ai||"a")}
+const aiMode=()=>pref().ai||"a";
 function aiHead(q){return`予備試験の短答式の問題について質問します。\n【${qLabel(q)}】\n${q.設問文}\n`}
 function aiTail(q){const g=gOf(q.問ID);return`${g?"\n問の解説: "+g+"\n":""}\n${AIM[aiMode()]||AIM.a}\n根拠は条文・判例に沿って端的にお願いします。分からない点があれば、先に私に聞いてください。`}
 function aiLimb(q,r){const l=r.l,g=gOf(l.肢ID);return aiHead(q)+`\n気になる肢: ${l.肢記号} ${l.肢本文}\n私の答え: ${r.mine||"未回答"}\nこの肢の正誤: ${r.tr.v||"不明"}\n問の正解: ${q.正解}\n根拠: ${[g,l.正誤の根拠].filter(Boolean).join(" ")}`+aiTail(q)}
 function aiK(q,r){const k=r.k,g=gOf(k.記述ID);return aiHead(q)+`\n気になる記述: ${k.記号} ${k.本文}\n私の答え: ${kText(k,r.mine)}\nこの記述の正解: ${kText(k,k.正解)}\n問の正解: ${q.正解}\n根拠: ${g}`+aiTail(q)}
 function aiQ(q,rows){return aiHead(q)+"\n各肢:\n"+rows.map(r=>r.k?`${r.k.記号} ${r.k.本文} / 私の答え: ${kText(r.k,r.mine)} / 正解: ${kText(r.k,r.k.正解)} / 結果: ${r.res||"-"}`:`${r.l.肢記号} ${r.l.肢本文} / 私の答え: ${r.mine||"未回答"} / 正誤: ${r.tr.v||"不明"} / 結果: ${r.res||"-"}`).join("\n")+`\n問の正解: ${q.正解}`+aiTail(q)}
 function aiBlank(q,r){const b=r.b;return aiHead(q)+`\n気になる空欄: ${b.no}\n私の答え: ${r.mine?r.mine+" "+((b.ch.find(x=>x.k==r.mine)||{}).w||""):"未回答"}\n正解: ${b.ans} ${b.word}\n語群: ${b.ch.map(x=>x.k+" "+x.w).join(" / ")}`+aiTail(q)}
-function copyTxt(t){S.aiLast=t;let done=false;try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(()=>fbCopy(t));done=true}}catch(e){}if(!done)fbCopy(t)}
+function copyTxt(t){S.aiLast=t;try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(()=>fbCopy(t));return}}catch(e){}fbCopy(t)}
 function fbCopy(t){const a=document.createElement("textarea");a.value=t;a.className="fbcopy";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove()}
 function aiGo(t){copyTxt(t);window.open("https://claude.ai/new","_blank")}
-function limbRes(r,i,q,k){const l=r.l,rv=revOf(l);let h=`<div class="card ${resCls(r.res)}"><b>${esc(l.肢記号)}</b> ${esc(l.肢本文)} <span class="${r.res=="○"?"ok":r.res=="×"?"ng":"mu"}">${r.res||"-"}</span> <span class="mu">${esc(l.肢の正誤)}</span>${rv?` <span class="wn">⚠${esc(rv)}</span>`:""}${gOf(l.肢ID)?`<div class="q">${esc(gOf(l.肢ID))}</div>`:""}<div class="mu">${esc(l.正誤の根拠)}</div>`;
-if((k=="ox"||k=="cnt"||k=="l")&&(!r.tr.v||r.tr.k=="推定"||/不明/.test(l.肢の正誤))){h+=`<div class="row">申告 <select data-d="${esc(l.肢ID)}"><option value=""></option><option value="正" ${declOf(l.肢ID)=="正"?"selected":""}>正</option><option value="誤" ${declOf(l.肢ID)=="誤"?"selected":""}>誤</option></select></div>`}
-return h+(k!="l"&&!S.K[q.問ID]&&!isBlankQ(q)?impBox(l.肢ID):"")+`<div class="row">${Btn.html("⚠改正で古い",{kind:"warn",attr:`data-old="${esc(l.肢ID)}"`})}${Btn.html("AIに質問",{kind:"sub",attr:`data-ai="${i}"`})}</div></div>`}
-function kRes(r,i){const k=r.k,w=kWarn(k),g=gOf(k.記述ID);return`<div class="card ${resCls(r.res)}"><b>${esc(k.記号)}</b> ${esc(k.本文)}${pMark(k)} <span class="${r.res=="○"?"ok":r.res=="×"?"ng":"mu"}">${r.res||"-"}</span> <span class="mu">正解: ${esc(kText(k,k.正解))}</span>${w?` <span class="wn">⚠${esc(w)}</span>`:""}${g?`<div class="q">${esc(g)}</div>`:""}${S.lastRes&&S.lastRes.u.t=="q"?impBox(k.記述ID):""}<div class="row">${Btn.html("⚠改正で古い",{kind:"warn",attr:`data-old="${esc(k.記述ID)}"`})}${Btn.html("AIに質問",{kind:"sub",attr:`data-aik="${i}"`})}</div></div>`}
-function renderRes(){const {u,rows,ok}=S.lastRes,q=u.q;let h="";
-if(u.t=="b"||u.t=="bq"){h=`<div class="card"><b class="verdict ${ok?"ok":"ng"}">${ok?"正解":"不正解"}</b></div>`;rows.forEach(r=>{const c=r.b.ch.find(x=>x.k==r.mine);h+=`<div class="card ${resCls(r.res)}"><b>${esc(r.b.no)}</b> <span class="${r.res=="○"?"ok":"ng"}">${r.res}</span> ${esc(r.b.ans)} ${esc(r.b.word)}${r.res!="○"&&r.mine?`<div class="mu">選んだもの: ${esc(r.mine)} ${esc(c?c.w:"")}</div>`:""}<div class="row">${Btn.html("AIに質問",{kind:"sub",attr:`data-aib="${rows.indexOf(r)}"`})}</div></div>`});h+=`<div class="row">${Btn.html("⚠改正で古い",{kind:"warn",attr:'data-oldq="1"'})}</div>`;if(gOf(q.問ID))h+=`<div class="card q">${esc(gOf(q.問ID))}</div>`}
-else if(u.t=="k"){h=kRes(rows[0],0)+`<div class="card"><span class="mu">問の答え ${esc(q.正解)}</span>${gOf(q.問ID)?`<div class="q">${esc(gOf(q.問ID))}</div>`:""}</div>`}
-else if(u.t=="l"){h=limbRes(rows[0],0,q,"l")}
-else{const k=kind(q);h=`<div class="card"><b class="verdict ${ok?"ok":"ng"}">${ok?"正解":"不正解"}</b> 答え ${esc(q.正解)} ${k=="ox"?` <span class="mu">${rows.filter(r=>r.res=="○").length}/${rows.length}</span>`:""} ${q.備考?`<span class="mu">${esc(q.備考)}</span>`:""}${gOf(q.問ID)?`<div class="q">${esc(gOf(q.問ID))}</div>`:""}<div class="row">${Btn.html("AIに質問",{kind:"sub",attr:'data-aiq="1"'})}</div></div>`;rows.forEach((r,i)=>h+=r.k?kRes(r,i):limbRes(r,i,q,k))}
-$("#res").innerHTML=`<div class="row"><select id="ai_mode"><option value="a">間違えた点を教えて</option><option value="b">引っかかる点を教えて</option><option value="c">まったく知らない点を教えて</option></select></div>`+h;$("#ai_mode").value=pref().ai||"a";$("#ai_mode").onchange=savePref;
-$$("#res [data-d]").forEach(s=>s.onchange=()=>{S.rec.push({t:now(),lid:s.dataset.d,mine:"",res:"",flag:"",decl:s.value,memo:"",old:"",qid:q.問ID});saveRec();stats()});
-$$("#res [data-old]").forEach(b=>b.onclick=()=>{S.rec.push({t:now(),lid:b.dataset.old,mine:"",res:"",flag:"要確認",decl:"",memo:"",old:"1",qid:q.問ID});saveRec();b.textContent="⚠済";b.disabled=true;stats()});
-$$("#res [data-oldq]").forEach(b=>b.onclick=()=>{const t=now();(S.byQ[q.問ID]||[]).forEach(l=>S.rec.push({t,lid:l.肢ID,mine:"",res:"",flag:"要確認",decl:"",memo:"",old:"1",qid:q.問ID}));saveRec();b.textContent="⚠済";b.disabled=true;stats()});
-$$("#res [data-ai]").forEach(b=>b.onclick=()=>aiGo(aiLimb(q,rows[b.dataset.ai])));
-$$("#res [data-aik]").forEach(b=>b.onclick=()=>aiGo(aiK(q,rows[b.dataset.aik])));
-$$("#res [data-aib]").forEach(b=>b.onclick=()=>aiGo(aiBlank(q,rows[b.dataset.aib])));
-$$("#res [data-aiq]").forEach(b=>b.onclick=()=>aiGo(aiQ(q,rows)));
-stats();INK.fit()}
+const View={
+ans:r=>r.res=="○"?'<b class="ok">○</b>':r.res=="×"?'<b class="ng">×</b>':`<span class="mu">${esc(r.res||"–")}</span>`,
+pre(it,text,mark){const q=it.u.q;return`<div class="card pre${it.fold?" fold":""}"><div class="meta">${esc(qLabel(q))}${warnQ(q.問ID)?' <span class="wn">⚠</span>':""}</div>${Ui.text(text,mark)}<button type="button" class="more">全文</button></div>`},
+body(it,mode){const u=it.u,q=u.q,done=!!it.res,fix=S.P[q.問ID]&&mode!="exam"&&u.t=="k"?`<div class="row">${Btn.html("直す",{attr:'data-edit="1"'})}</div>`:"";
+if(u.t=="k")return this.pre(it,u.k.前文)+Ui.card(`<div class="stm"><b>${esc(u.k.記号)}</b> ${esc(u.k.本文)}${wMark(kWarn(u.k))}${pMark(u.k)}</div>${u.k.型=="番号"?`<div>${Choice.rows(u.k.記述ID,kOpts(u.k).map(o=>({v:o.v,k:o.v,t:o.t.slice(o.v.length).trim()})),it.ans[u.k.記述ID],done?[u.k.正解]:null)}</div>`:""}${fix}`,"stack"+(done?" "+resCls(it.res.rows[0].res):""));
+if(u.t=="l")return this.pre(it,q.設問文)+Ui.card(`<div class="stm"><b>${esc(u.l.肢記号)}</b> ${esc(u.l.肢本文)}${wMark(revOf(u.l))}</div>`,done?resCls(it.res.rows[0].res):"");
+if(u.t=="b"){it.fold=false;return this.pre(it,q.設問文,u.b.no)+Ui.card(`<b>空欄${esc(u.b.no)}</b><div>${Choice.rows(u.b.id,u.b.ch.map(c=>({v:c.k,k:c.k,t:c.w})),it.ans[u.b.id],done?[u.b.ans]:null)}</div>`,"stack")}
+it.fold=false;const head=this.pre(it,q.設問文);
+if(u.t=="bq")return head+Ui.card(S.B[q.問ID].map(b=>`<div class="row"><b>${esc(b.no)}</b><select data-b="${esc(b.id)}"${done?" disabled":""} aria-label="空欄${esc(b.no)}">${Ui.opts([["",""]].concat(b.ch.map(c=>[c.k,c.k+" "+c.w])),it.ans[b.id])}</select></div>`).join(""),"stack");
+const k=kind(q),ls=S.byQ[q.問ID]||[];
+if(k=="num")return head+Ui.card(S.K[q.問ID].map(x=>`<div class="limb"><div><b>${esc(x.記号)}</b> ${esc(x.本文)}${wMark(kWarn(x))}</div><div>${Choice.rows(x.記述ID,kOpts(x).map(o=>({v:o.v,k:o.v,t:o.t.slice(o.v.length).trim()})),it.ans[x.記述ID],done?[x.正解]:null)}</div></div>`).join(""));
+if(k=="ox"||k=="cnt"){const n=ls.filter(l=>it.ans[l.肢ID]=="○").length;return head+Ui.card(ls.map(l=>`<div class="limb"><div><b>${esc(l.肢記号)}</b> ${esc(l.肢本文)}${wMark(revOf(l))}</div>${Choice.two(l.肢ID,OX,it.ans[l.肢ID],done,{正:"○",誤:"×"}[truthOf(l).v])}</div>`).join(""))+(k=="cnt"?Ui.card(`<div class="row sp"><b>答え</b><span class="mu num">○=${n}個 → ${n+off(q)}</span></div><div class="ov">${(/5択/.test(q.問のタイプ)?[1,2,3,4,5]:[1,2,3,4,5,6]).map(i=>Btn.html(i,{cls:it.cnt==i?"on":"",attr:`data-l="cnt" data-v="${i}"${done?" disabled":""}`})).join("")}</div>`,"stack"):"")}
+const as=ansSet(q);return head+Ui.card(ls.map(l=>Choice.rows(l.肢ID,[{v:l.肢ID,k:l.肢記号,t:l.肢本文+(revOf(l)?" ⚠":"")}],it.ans[l.肢ID]?l.肢ID:"",done?(as.has(norm(l.肢記号))?[l.肢ID]:[]):null)).join(""))},
+acts(btns){return`<div class="row">${btns.join("")}</div>`},
+old:id=>Btn.html(oldOf(id)?"⚠済":"⚠改正で古い",{attr:`data-old="${esc(id)}"${oldOf(id)?" disabled":""}`}),
+limb(r,q,k){const l=r.l,rv=revOf(l),dec=(k=="ox"||k=="cnt"||k=="l")&&(!r.tr.v||r.tr.k=="推定"||/不明/.test(l.肢の正誤));return`<div>${esc(l.肢の正誤)}${rv?` <span class="wn">⚠${esc(rv)}</span>`:""}</div>${gOf(l.肢ID)?Ui.text(gOf(l.肢ID)):""}${l.正誤の根拠?`<div class="mu">${esc(l.正誤の根拠)}</div>`:""}${dec?`<div class="row">申告 <select data-d="${esc(l.肢ID)}" aria-label="申告">${Ui.opts([["",""],["正","正"],["誤","誤"]],declOf(l.肢ID))}</select></div>`:""}`},
+k(r){const k=r.k,w=kWarn(k);return`<div>正解: <b>${esc(kText(k,k.正解))}</b>${pMark(k)}${w?` <span class="wn">⚠${esc(w)}</span>`:""}</div>${gOf(k.記述ID)?Ui.text(gOf(k.記述ID)):""}`},
+result(it,mode){const u=it.u,q=u.q,rows=it.res.rows,un=mode=="learn"?[Btn.html("取り消す",{attr:'data-undo="1"'})]:[],ai=i=>Btn.html("AIに質問",{attr:`data-ai="${i}"`}),qa=`<div class="mu">問の答え ${esc(q.正解)}</div>${gOf(q.問ID)?Ui.text(gOf(q.問ID)):""}`,
+sel=`<select id="ai_mode" aria-label="AIへの聞き方">${Ui.opts([["a","間違えた点を教えて"],["b","引っかかる点を教えて"],["c","まったく知らない点を教えて"]],aiMode())}</select>`;
+if(u.t=="k")return Ui.card(this.k(rows[0])+qa+impBox(u.k.記述ID)+this.acts(un.concat(this.old(u.k.記述ID),ai(0)))+sel,"stack in");
+if(u.t=="l")return Ui.card(this.limb(rows[0],q,"l")+(gOf(q.問ID)?Ui.text(gOf(q.問ID)):"")+impBox(u.l.肢ID)+this.acts(un.concat(this.old(u.l.肢ID),ai(0)))+sel,"stack in");
+if(u.t=="b"||u.t=="bq")return Ui.card(rows.map((r,i)=>{const c=r.b.ch.find(x=>x.k==r.mine);return`<div class="row sp"><span>${this.ans(r)} <b>${esc(r.b.no)}</b> ${esc(r.b.ans)} ${esc(r.b.word)}${r.res!="○"&&r.mine?` <span class="mu">選んだもの ${esc(r.mine)} ${esc(c?c.w:"")}</span>`:""}</span>${ai(i)}</div>`}).join("")+(gOf(q.問ID)?Ui.text(gOf(q.問ID)):"")+this.acts(un.concat(Btn.html("⚠改正で古い",{attr:'data-oldq="1"'})))+sel,"stack in");
+const k=kind(q),hit=rows.filter(r=>r.res=="○").length;return Ui.card(`<div>答え <b>${esc(q.正解)}</b>${k=="ox"||k=="num"?` <span class="mu num">${hit}/${rows.length}</span>`:""}${q.備考?` <span class="mu">${esc(q.備考)}</span>`:""}</div>${gOf(q.問ID)?Ui.text(gOf(q.問ID)):""}${this.acts(un.concat(ai("q")))}${sel}`,"stack in")
++rows.map((r,i)=>{const id=r.k?r.k.記述ID:r.l.肢ID;return Ui.card(`<div>${this.ans(r)} <b>${esc(r.k?r.k.記号:r.l.肢記号)}</b> ${esc(r.k?r.k.本文:r.l.肢本文)}</div>${r.k?this.k(r):this.limb(r,q,k)}${r.k||(!S.K[q.問ID]&&!isBlankQ(q))?impBox(id):""}${this.acts([this.old(id),ai(i)])}`,"stack "+resCls(r.res))}).join("")},
+bind(box,it){const u=it.u,q=u.q,on=(s,f)=>box.querySelectorAll(s).forEach(b=>b.onclick=()=>f(b)),add=o=>Rec.push(Object.assign({t:now(),lid:"",mine:"",res:"",flag:"",decl:"",memo:"",old:"",qid:q.問ID},o));
+on("[data-edit]",()=>editK(q));on("[data-undo]",()=>Run.undo());
+on("[data-old]",b=>{add({lid:b.dataset.old,flag:"要確認",old:"1"});saveRec();b.textContent="⚠済";b.disabled=true});
+on("[data-oldq]",b=>{(S.byQ[q.問ID]||[]).forEach(l=>add({lid:l.肢ID,flag:"要確認",old:"1"}));saveRec();b.textContent="⚠済";b.disabled=true});
+box.querySelectorAll("[data-d]").forEach(s=>s.onchange=()=>{add({lid:s.dataset.d,decl:s.value});saveRec()});
+on("[data-ai]",b=>{const r=it.res.rows,i=b.dataset.ai;aiGo(i=="q"?aiQ(q,r):r[i].k?aiK(q,r[i]):r[i].b?aiBlank(q,r[i]):aiLimb(q,r[i]))});
+const m=box.querySelector("#ai_mode");if(m)m.onchange=()=>setPref({ai:m.value})}};
 
-function wrongItems(){const lt=latest(),st=$("#sw_stat").checked;const L=S.L.filter(l=>lt[l.肢ID]&&lt[l.肢ID].res=="×"&&!S.K[l.問ID]&&!banned(l)&&(st||!revOf(l))).map(l=>({l}));const bad=qid=>(S.byQ[qid]||[]).some(banned);const Kw=Object.values(S.kById).filter(k=>lt[k.記述ID]&&lt[k.記述ID].res=="×"&&!bad(k.問ID)&&(st||!kWarn(k))).map(k=>({k}));const Cq=Object.keys(S.K).filter(qid=>!isNum(qid)&&S.qById[qid]&&!bad(qid)&&(st||!warnQ(qid))&&(S.byQ[qid]||[]).some(l=>lt[l.肢ID]&&lt[l.肢ID].res=="×")).map(qid=>({cq:S.qById[qid]}));const B=Object.values(S.bById).filter(b=>lt[b.id]&&lt[b.id].res=="×").map(b=>({b}));return L.concat(Kw,Cq,B)}
-function allItems(){const o=[];S.Q.forEach(q=>{if(S.K[q.問ID])S.K[q.問ID].forEach(k=>o.push({k}));else if(!S.skip[q.問ID]&&!isBlankQ(q))(S.byQ[q.問ID]||[]).forEach(l=>o.push({l}))});return o}
-const itemQ=x=>x.cq||S.qById[x.k?x.k.問ID:x.b?x.b.qid:x.l.問ID]||{};
-const itemImp=x=>x.k?impOf(x.k.記述ID):x.l?impOf(x.l.肢ID):impQ(itemQ(x).問ID);
-let wrMax=100;
-function renderWr(){const all=$("#wr_src").value=="all",sj=$("#wr_subj").value;const full=impFil((all?allItems():wrongItems()).filter(x=>!sj||itemQ(x).科目==sj),$("#wr_imp").value,$("#wr_sort").value,itemImp),ws=all?full.slice(0,wrMax):full;$("#wr_n").textContent=full.length+"件";const lt=latest();$("#wr_list").innerHTML=ws.map(x=>{const head=q=>`<div class="mu">${esc(q.年度)} ${esc(q.科目)} 第${esc(q.問番号)}問 ${esc(q.論点)} ${esc(q.小分類||"")}</div>`;if(x.k){const k=x.k,q=S.qById[k.問ID]||{};return`<div class="card ${stCls([k.記述ID],lt)}">${head(q)}<b>${esc(k.記号)}</b> ${esc(k.本文)}${pMark(k)} <span class="mu">正解: ${esc(kText(k,k.正解))}</span>${kWarn(k)?' <span class="wn">⚠</span>':""}${gOf(k.記述ID)?`<div class="q">${esc(gOf(k.記述ID))}</div>`:""}${impBox(k.記述ID)}</div>`}if(x.cq){const q=x.cq;return`<div class="card ${stCls(unitIds({t:"q",q}),lt)}">${head(q)}<b>問の答え ${esc(q.正解)}</b> <span class="mu">${S.K[q.問ID].map(k=>esc(k.記号+" "+k.正解)).join("、")}</span> ${Imp.text(impQ(q.問ID))}${gOf(q.問ID)?`<div class="q">${esc(gOf(q.問ID))}</div>`:""}</div>`}if(x.b){const b=x.b,q=S.qById[b.qid]||{};return`<div class="card ${stCls([b.id],lt)}"><div class="mu">${esc(q.年度)} ${esc(q.科目)} 第${esc(q.問番号)}問 ${esc(q.論点)} ${esc(q.小分類||"")}</div><b>空欄${esc(b.no)}</b> ${esc(b.ans)} ${esc(b.word)}</div>`}const l=x.l,q=S.qById[l.問ID]||{};return`<div class="card ${stCls([l.肢ID],lt)}"><div class="mu">${esc(q.年度)} ${esc(q.科目)} 第${esc(q.問番号)}問 ${esc(q.論点)} ${esc(q.小分類||"")}</div><b>${esc(l.肢記号)}</b> ${esc(l.肢本文)} <span class="mu">${esc(l.肢の正誤)}</span>${revOf(l)?' <span class="wn">⚠</span>':""}${gOf(l.肢ID)?`<div class="q">${esc(gOf(l.肢ID))}</div>`:""}<div class="mu">${esc(l.正誤の根拠)}</div>${impBox(l.肢ID)}</div>`}).join("")+(ws.length<full.length?Btn.html("次の100件",{kind:"sub",id:"wr_more"}):"");const mo=$("#wr_more");if(mo)mo.onclick=()=>{wrMax+=100;renderWr()}}
-["wr_src","wr_subj","wr_imp","wr_sort"].forEach(i=>$("#"+i).onchange=()=>{wrMax=100;renderWr()});
-$("#go_wrq").onclick=()=>{$("#fl_mode").value="wrong";$("#fl_subj").value=$("#wr_subj").value;fillTopic();$("#fl_imp").value=$("#wr_imp").value;$("#fl_sort").value=$("#wr_sort").value;show("q");$("#go_start").click()};
+const KTYPES=[["正誤","正/誤"],["○×","○/×"],["当否","当てはまる/当てはまらない"],["違反","反する/反しない"],["番号","語句などを選ぶ"]];
+function editK(q){const qid=q.問ID;let n=0;Ink.key(null);Bar.set("");Ui.show($("#ink_tg"),false);
+const apply=async items=>{S.E[qid]={問ID:qid,mt:Date.now(),items};setK(S.raw.k);await saveData(KE,Object.values(S.E));sumSoon();
+const L=Run.items,at=L.findIndex(x=>x.u.t=="k"&&x.u.q.問ID==qid);if(at>=0){const cur=Run.i-at,rest=L.filter(x=>!(x.u.t=="k"&&x.u.q.問ID==qid)),nu=(S.K[qid]||[]).map(k=>newItem({t:"k",q,k}));rest.splice(at,0,...nu);Run.items=rest;Run.i=Math.max(0,Math.min(at+Math.max(0,Math.min(cur,nu.length-1)),rest.length-1))}Run.render(true)};
+KEdit.open($("#qbox"),{items:(S.K[qid]||[]).map(k=>({記述ID:k.記述ID,記号:k.記号,本文:k.本文,型:k.型,正解:k.正解,選択肢:k.選択肢||"",暫定:k.暫定||"",要確認:k.要確認||""})),types:KTYPES,opts:kOpts,newId:()=>qid+"-u"+Date.now().toString(36)+(n++),
+onSave:apply,onCancel:()=>Run.render(true),onReset:()=>{if(confirm("直した内容を消して、元の暫定に戻します"))apply(null)}});window.scrollTo(0,0)}
 
-$("#go_rec").onclick=()=>dl("tanto_rec_"+now()+".csv",csvOut([["日時","肢ID","自分の○×","結果","要確認","自己申告の正誤","メモ","⚠改正で古い","問ID"]].concat(S.rec.map(r=>[r.t,r.lid,r.mine,r.res,r.flag,r.decl,r.memo,r.old,r.qid]))));
-$("#go_anki").onclick=()=>{const rows=[],br=s=>esc(s).replace(/\n/g,"<br>");wrongItems().forEach(x=>{if(x.k){const k=x.k,q=S.qById[k.問ID];if(!q)return;rows.push([`【${qLabel(q)}】<br>${br(k.前文)}<br><br><b>${esc(k.記号)}</b> ${br(k.本文)}${k.型=="番号"?"<br><br>"+br(k.選択肢):""}`,`${br(kText(k,k.正解))}${k.暫定?"<br>(暫定・Claude の推定"+(k.要確認?"、要確認":"")+")":""}<br>${gOf(k.記述ID)?br(gOf(k.記述ID))+"<br>":""}問の答え: ${esc(q.正解)}${gOf(q.問ID)?"<br>"+br(gOf(q.問ID)):""}<br>${esc(q.分野||"")} ${esc(q.論点)} ${esc(q.小分類||"")}`,`短答(${q.年度})(${q.科目})`]);return}if(x.cq){const q=x.cq;rows.push([`【${qLabel(q)}】<br>${br(q.設問文)}<br><br>${(S.byQ[q.問ID]||[]).map(l=>esc(l.肢記号)+" "+br(l.肢本文)).join("<br>")}`,`${esc(q.正解)}<br>${S.K[q.問ID].map(k=>esc(k.記号+" "+k.正解)).join("、")}${gOf(q.問ID)?"<br>"+br(gOf(q.問ID)):""}<br>${esc(q.分野||"")} ${esc(q.論点)} ${esc(q.小分類||"")}`,`短答(${q.年度})(${q.科目})`]);return}if(x.b){const b=x.b,q=S.qById[b.qid];if(!q)return;rows.push([`【${qLabel(q)}】<br>${br(q.設問文)}<br><br><b>空欄${esc(b.no)}</b> に入る語句は?`,`${esc(b.ans)} ${br(b.word)}${gOf(q.問ID)?"<br>"+br(gOf(q.問ID)):""}<br>${esc(q.分野||"")} ${esc(q.論点)} ${esc(q.小分類||"")}`,`短答(${q.年度})(${q.科目})`]);return}const l=x.l,q=S.qById[l.問ID];if(!q)return;rows.push([`【${qLabel(q)}】<br>${br(q.設問文)}<br><br><b>${esc(l.肢記号)}</b> ${br(l.肢本文)}`,`${esc(l.肢の正誤)}<br>${gOf(l.肢ID)?br(gOf(l.肢ID))+"<br>":""}${br(l.正誤の根拠)}<br>正解: ${esc(q.正解)}${gOf(q.問ID)?"<br>"+br(gOf(q.問ID)):""}<br>${esc(q.分野||"")} ${esc(q.論点)} ${esc(q.小分類||"")}`,`短答(${q.年度})(${q.科目})`])});dl("tanto_anki_"+now()+".csv","#separator:Comma\r\n#html:true\r\n#tags column:3\r\n"+csvOut(rows))};
-$("#go_clr").onclick=()=>{if(confirm("端末の記録を消します")){S.rec=[];saveRec();stats()}};
+/* ---- 本番 ---- */
+const Mock={sel:null,st:null,cur:null,from:"exam",timer:null,last:0,
+saved(){return this.st||(this.st=lsJson(KXR,null))},
+drop(){this.st=null;lsDel(KXR)},
+brief(){const s=this.saved(),n=s.a.filter((a,i)=>s.c[i]||Object.values(a).some(Boolean)).length;return`${s.year} ${s.subs.join("・")} ${n}/${s.q.length} 残り ${Exam.clock(s.limit-s.sec)}`},
+papers(){if(this._dv==S.dv&&this._p)return this._p;const m={};S.Q.forEach(q=>{const y=m[q.年度]=m[q.年度]||{};(y[q.科目]=y[q.科目]||[]).push(q)});this._dv=S.dv;return this._p=m},
+scores(){const m={};S.exams.forEach(e=>e.sub.forEach(s=>{const k=e.year+"|"+s.s;if(!m[k]||m[k].t<=e.t)m[k]={t:e.t,pt:s.pt,mx:s.mx}}));return m},
+renderPick(){const P=this.papers(),ys=Object.keys(P).sort((a,b)=>b-a),sc=this.scores(),sv=this.saved();
+if(!ys.length){$("#ex").innerHTML="";Bar.set(Bar.main("データを入れる","go_data"));return}
+if(!this.sel||!P[this.sel.y]){let y=ys[0],s=null;for(const a of ys){s=Exam.ORDER.find(x=>P[a][x]&&!sc[a+"|"+x]);if(s){y=a;break}}this.sel={y,s:[s||Object.keys(P[y])[0]]}}
+const cols=Exam.ORDER.filter(s=>ys.some(y=>P[y][s])),X=this.sel,short=s=>s.replace("行政法","行政").replace("民訴","民訴");
+const cell=(y,s)=>{if(!P[y][s])return"<td></td>";const r=sc[y+"|"+s],on=X.y==y&&X.s.includes(s);return`<td><button type="button" data-y="${esc(y)}" data-p="${esc(s)}" class="num${on?" on":""}" aria-pressed="${on}" aria-label="${esc(y)} ${esc(s)}${r?" "+r.pt+"点":""}" style="${r&&!on?HeatMap.style(20,20*r.pt/r.mx,20)+";background:color-mix(in srgb,var(--h) var(--a),var(--card))":""}">${r?r.pt:""}</button></td>`};
+$("#ex").innerHTML=(sv?Ui.card(`<div class="row sp num"><span>${esc(this.brief())}</span><span class="row">${Btn.html("消す",{id:"go_drop",kind:"warn"})}${Btn.html("続き",{id:"go_resume"})}</span></div>`):"")
++Ui.card(`<table class="papers"><thead><tr><th></th>${Exam.GROUP.map(([n,g])=>{const c=g.filter(s=>cols.includes(s)).length;return c?`<th colspan="${c}"><button type="button" data-g="${n}">${n}</button></th>`:""}).join("")}</tr><tr><th></th>${cols.map(s=>`<th scope="col">${esc(short(s))}</th>`).join("")}</tr></thead><tbody>${ys.map(y=>`<tr><th scope="row" class="num">${esc(y)}</th>${cols.map(s=>cell(y,s)).join("")}</tr>`).join("")}</tbody></table>`)
++(S.exams.length?Ui.card(S.exams.slice().sort((a,b)=>a.t<b.t?1:-1).slice(0,20).map(e=>`<button type="button" class="slow num" data-e="${esc(e.id)}"><b>${e.pt}/${e.mx}</b><span>${esc(e.year)} ${esc(e.subs.join("・"))}</span><span class="mu">${esc(tShort(e.t))} ・ ${Exam.clock(e.sec)}</span></button>`).join("")):"");
+$$("#ex [data-p]").forEach(b=>b.onclick=()=>{const y=b.dataset.y,s=b.dataset.p;if(X.y!=y)this.sel={y,s:[s]};else{const a=X.s.includes(s)?X.s.filter(x=>x!=s):X.s.concat(s);this.sel={y,s:a.length?a:[s]}}this.renderPick()});
+$$("#ex [data-g]").forEach(b=>b.onclick=()=>{this.sel={y:X.y,s:Exam.GROUP.find(g=>g[0]==b.dataset.g)[1].filter(s=>P[X.y][s])};this.renderPick()});
+$$("#ex [data-e]").forEach(b=>b.onclick=()=>this.open(S.exams.find(e=>e.id==b.dataset.e)));
+const n=this.subs().length;if(Scr.cur=="exam")Bar.set(Bar.main(`${this.sel.y} ${n>2&&n<7?Exam.GROUP.filter(g=>g[1].some(s=>this.sel.s.includes(s))).map(g=>g[0]).join("・"):n==7?"全科目":this.subs().map(short).join("・")} <span class="num">${n*Exam.MIN}分</span>`,"go_exam",{raw:1}))},
+subs(){return Exam.ORDER.filter(s=>this.sel.s.includes(s))},
+begin(){if(this.saved()&&!confirm("途中の本番を消して始めます"))return;const P=this.papers()[this.sel.y],subs=this.subs(),qs=[];subs.forEach(s=>qs.push(...(P[s]||[]).slice().sort((a,b)=>a.問番号-b.問番号)));
+this.st={v:1,year:this.sel.y,subs,limit:subs.length*Exam.MIN*60,sec:0,q:qs.map(q=>q.問ID),a:qs.map(()=>({})),c:qs.map(()=>""),ms:qs.map(()=>0),f:qs.map(()=>0),i:0};this.resume()},
+resume(){const s=this.saved();if(!s)return;const items=[];s.q.forEach((id,i)=>{const q=S.qById[id];if(q)items.push({u:{t:"q",q},ans:Object.assign({},s.a[i]),cnt:s.c[i],res:null,recs:[],ms:s.ms[i],flag:!!s.f[i]})});if(items.length!=s.q.length){Ui.toast("この本番の問題がこの端末にありません");return}
+this.late=s.sec>=s.limit;Run.start(null,{kind:"exam",items,i:s.i,title:s.year+" "+s.subs.join("・"),back:"exam"});this.last=Date.now();clearInterval(this.timer);this.timer=setInterval(()=>this.tick(),1000);this.keep()},
+/* 時計は、解く画面が見えている間だけ進む(電話などで画面を離れたら止まる) */
+tick(){const n=Date.now(),d=n-this.last;this.last=n;if(Run.kind!="exam"){clearInterval(this.timer);return}if(document.visibilityState=="hidden")return;const s=this.st;if(d>0&&d<5000){s.sec+=d/1000;if(!Run.ov&&Run.it)Run.it.ms+=d}if(!this.late&&s.sec>=s.limit){this.late=true;Ui.toast("時間です")}this.clock();if(++this.k%10==0)this.keep()},k:0,
+clock(){const s=this.st;if(!s)return;const r=s.limit-s.sec,c=$("#r_clock");c.textContent=Exam.clock(r>0?Math.ceil(r):r);c.className=r<0?"over":""},
+keep(){if(Run.kind!="exam"||!this.st)return;const s=this.st;s.i=Run.i;Run.items.forEach((x,i)=>{s.a[i]=x.ans;s.c[i]=x.cnt;s.ms[i]=Math.round(x.ms);s.f[i]=x.flag?1:0});lsSet(KXR,JSON.stringify(s))},
+finish(){this.tick();const n=Run.items.filter(x=>!answered(x)).length;if(n&&!confirm(`未回答が${n}問あります。採点しますか`))return;const s=this.st,t=now(),sub={},qs=[];
+Run.items.forEach(x=>{const r=judge(x.u,x,t),q=x.u.q,a=answered(x),z=a?Exam.score(q,r.a):{pt:0,mx:+q.配点||0,st:"–"};if(a)Rec.push(...r.recs);const b=sub[q.科目]=sub[q.科目]||{s:q.科目,pt:0,mx:0};b.pt+=z.pt;b.mx+=z.mx;qs.push({q:q.問ID,pt:z.pt,mx:z.mx,st:z.st,ms:Math.round(x.ms),a:x.ans,c:x.cnt})});
+const e={id:Date.now().toString(36),t,year:s.year,subs:s.subs,limit:s.limit,sec:Math.round(s.sec),pt:qs.reduce((a,x)=>a+x.pt,0),mx:qs.reduce((a,x)=>a+x.mx,0),sub:Object.values(sub),qs};
+S.exams.push(e);saveX();saveRec();this.drop();clearInterval(this.timer);Run.kind="";Run.items=[];this.sel=null;this.open(e)},
+open(e){this.cur=e;Scr.go("res");this.render()},
+wrong(){return this.cur.qs.map((x,i)=>i).filter(i=>this.cur.qs[i].st!="○")},
+render(){const e=this.cur;if(!e)return;const no=x=>x.q.split("-").pop().replace(/^0/,""),sj=x=>(S.qById[x.q]||{科目:x.q.split("-")[1]}).科目,cl=x=>x.st=="○"?"st-ok":x.st=="△"?"st-pt":x.st=="×"?"st-ng":"",slow=e.qs.map((x,i)=>[x,i]).filter(([x])=>x.ms>0).sort((a,b)=>b[0].ms-a[0].ms).slice(0,5),mx=slow.length?slow[0][0].ms:1,avg=e.qs.reduce((a,x)=>a+x.ms,0)/e.qs.length;let s="";
+$("#rs").innerHTML=Ui.card(`<div class="row sp"><span>${esc(e.year)} ${esc(e.subs.join("・"))}</span><span class="mu num">${esc(tShort(e.t))}</span></div><div class="row sp num"><span class="big">${e.pt}<span class="mu">/${e.mx}点</span></span><span>${Exam.clock(e.sec)} <span class="mu">/ ${Exam.clock(e.limit)}</span></span></div>${Progress.bar([[e.pt>=e.mx*.7?"ok":"at",e.pt]],e.mx)}${e.sub.length>1?`<div class="row num">${e.sub.map(x=>`<span>${esc(x.s)} <b>${x.pt}</b></span>`).join(" ")}</div>`:""}`,"stack")
++(slow.length?Ui.card(`<div class="row sp"><b>時間のかかった問</b><span class="mu num">平均 ${Exam.span(avg)}</span></div>${slow.map(([x,i])=>`<button type="button" class="slow num" data-j="${i}"><b class="${x.st=="○"?"ok":x.st=="×"?"ng":""}">${x.st}</b><span>${esc(sj(x))} 第${esc(no(x))}問 <span class="mu">${esc((S.qById[x.q]||{}).論点)}</span></span><span>${Exam.span(x.ms)}</span>${Progress.bar([["at",x.ms]],mx)}</button>`).join("")}`,"stack"):"")
++Ui.card(e.qs.map((x,i)=>{const h=sj(x)!=s?`${s?"</div>":""}<b>${esc(sj(x))}</b><div class="ov">`:"";s=sj(x);return h+`<button type="button" class="num ${cl(x)}" data-j="${i}" aria-label="第${esc(no(x))}問 ${x.st}">${esc(no(x))}<br><span class="mu">${x.st}</span></button>`}).join("")+"</div>","stack");
+$$("#rs [data-j]").forEach(b=>b.onclick=()=>this.view(+b.dataset.j));const w=this.wrong().length;Bar.set(w?Bar.main(`間違えた問を見る <span class="num">${w}</span>`,"go_wrong",{raw:1}):Bar.main("終わる","go_done"))},
+view(at){const e=this.cur,ix=at==null?this.wrong():e.qs.map((x,i)=>i),items=[];let i=0;ix.forEach(j=>{const x=e.qs[j],q=S.qById[x.q];if(!q)return;if(j===at)i=items.length;const it=Object.assign(newItem({t:"q",q}),{ans:x.a||{},cnt:x.c||"",ms:x.ms,pt:x.pt});it.res=judge(it.u,it,e.t);it.res.ok=x.st=="○";it.recs=[];items.push(it)});Run.start(null,{kind:"view",items,i,title:e.year+" "+e.subs.join("・"),back:"res"})}};
+function saveX(){if(!lsSet(KX,JSON.stringify(S.exams)))Ui.toast("本番の結果を保存できません(端末の空きが足りません)")}
+function mergeX(list){const h=new Set(S.exams.map(e=>e.id));let n=0;list.forEach(e=>{if(e&&e.id&&!h.has(e.id)){h.add(e.id);S.exams.push(e);n++}});if(n){S.exams.sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0);saveX()}return n}
 
-const INK=(()=>{const cv=$("#ink"),bar=$("#inkbar"),ctx=cv.getContext&&cv.getContext("2d");
-const ST={pr:{c:"#d22",w:2.5},pb:{c:"#1a4fd6",w:2.5},my:{c:"rgba(255,215,0,.38)",w:18},mb:{c:"rgba(60,150,255,.3)",w:18}};
-let on=false,tool="pr",k=null,strokes=[],hist=[],cur=null,erasing=false,store={};
-try{store=JSON.parse(lsGet(KI)||"{}")}catch(e){store={}}
-function persist(){if(!k)return;if(strokes.length)store[k]=strokes;else delete store[k];lsSet(KI,JSON.stringify(store))}
+/* ---- 手書き。線がある時と描いている時だけ、線を引く面を広げる(大きな面を毎回作り直さない) ---- */
+const Ink=(()=>{const cv=$("#ink"),bar=$("#inkbar"),ctx=cv.getContext&&cv.getContext("2d"),W={pr:2.5,pb:2.5,my:18,mb:18};
+let on=false,tool="pr",k=null,strokes=[],hist=[],cur=null,erasing=false,store=lsJson(KI,{})||{},col={};
+bar.innerHTML=[["赤","pr"],["青","pb"],["黄のマーカー","my"],["青のマーカー","mb"]].map(([l,t])=>`<button type="button" data-t="${t}" aria-label="${l}" style="--c:var(--${t})"></button>`).join("")+'<button type="button" class="t" data-t="er">消</button><button type="button" class="t" id="ink_undo" aria-label="ひとつ戻す">↶</button><button type="button" class="t" id="ink_clr">全消</button>';
+function persist(){if(!k)return;const had=!!store[k];if(strokes.length)store[k]=strokes;else delete store[k];if(had||strokes.length)lsSet(KI,JSON.stringify(store))}
 function snap(){hist.push(JSON.stringify(strokes));if(hist.length>50)hist.shift()}
-function dr(s){if(!ctx||!s.p.length)return;const st=ST[s.t]||ST.pr;ctx.strokeStyle=st.c;ctx.lineWidth=st.w;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(s.p[0][0],s.p[0][1]);if(s.p.length==1)ctx.lineTo(s.p[0][0]+.1,s.p[0][1]);for(let i=1;i<s.p.length;i++)ctx.lineTo(s.p[i][0],s.p[i][1]);ctx.stroke()}
-function redraw(){if(!ctx)return;const d=window.devicePixelRatio||1;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,cv.width,cv.height);strokes.forEach(dr);if(cur&&cur.p)dr(cur)}
-function fit(){const de=document.documentElement;cv.style.height="0px";cv.style.width="0px";const w=de.scrollWidth,h=Math.max(de.scrollHeight,window.innerHeight),d=window.devicePixelRatio||1;cv.style.width=w+"px";cv.style.height=h+"px";if(cv.width!=Math.round(w*d)||cv.height!=Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}redraw()}
+function dr(s){if(!ctx||!s.p.length)return;ctx.strokeStyle=col[s.t]||col.pr;ctx.lineWidth=W[s.t]||2.5;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(s.p[0][0],s.p[0][1]);if(s.p.length==1)ctx.lineTo(s.p[0][0]+.1,s.p[0][1]);for(let i=1;i<s.p.length;i++)ctx.lineTo(s.p[i][0],s.p[i][1]);ctx.stroke()}
+function redraw(){if(!ctx||!cv.width)return;const d=window.devicePixelRatio||1,cs=getComputedStyle(document.documentElement);Object.keys(W).forEach(t=>col[t]=cs.getPropertyValue("--"+t).trim());ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,cv.width,cv.height);strokes.forEach(dr);if(cur&&cur.p)dr(cur)}
+function fit(){const need=k&&(on||strokes.length);if(!need){if(cv.width){cv.width=cv.height=0;cv.style.width=cv.style.height="0px"}return}const de=document.documentElement;cv.style.height="0px";cv.style.width="0px";const w=de.scrollWidth,h=Math.max(de.scrollHeight,window.innerHeight),d=window.devicePixelRatio||1;cv.style.width=w+"px";cv.style.height=h+"px";if(cv.width!=Math.round(w*d)||cv.height!=Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}redraw()}
 function pt(e){return[Math.round(e.pageX*10)/10,Math.round(e.pageY*10)/10]}
 function near(s,x,y,r){for(let i=0;i<s.p.length;i++){const a=s.p[i],b=s.p[i+1]||a;const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?((x-a[0])*dx+(y-a[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));const px=a[0]+t*dx-x,py=a[1]+t*dy-y;if(px*px+py*py<=r*r)return true}return false}
-function erase(x,y){const keep=strokes.filter(s=>!near(s,x,y,(ST[s.t]?ST[s.t].w/2:2)+12));if(keep.length!=strokes.length){if(!erasing){snap();erasing=true}strokes=keep;redraw()}}
+function erase(x,y){const keep=strokes.filter(s=>!near(s,x,y,(W[s.t]?W[s.t]/2:2)+12));if(keep.length!=strokes.length){if(!erasing){snap();erasing=true}strokes=keep;redraw()}}
 cv.addEventListener("pointerdown",e=>{if(!on)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=pt(e);if(tool=="er"){erasing=false;cur={er:1};erase(p[0],p[1]);return}cur={t:tool,p:[p]};redraw()});
 cv.addEventListener("pointermove",e=>{if(!on||!cur)return;e.preventDefault();const p=pt(e);if(cur.er){erase(p[0],p[1]);return}const q=cur.p[cur.p.length-1];if(Math.abs(q[0]-p[0])+Math.abs(q[1]-p[1])<1.5)return;cur.p.push(p);redraw()});
 function end(){if(!cur)return;if(cur.er){if(erasing)persist();erasing=false;cur=null;return}snap();strokes.push(cur);cur=null;persist();redraw()}
 cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
-function setOn(v){on=v;document.body.classList.toggle("drawing",on);$("#ink_tg").classList.toggle("on",on);$("#ink_tg").textContent=on?"描く:入":"描く";fit()}
-$("#ink_tg").onclick=()=>setOn(!on);
-$$("#inkbar [data-t]").forEach(b=>b.onclick=()=>{tool=b.dataset.t;$$("#inkbar [data-t]").forEach(x=>x.classList.toggle("sel",x==b))});
-$("#inkbar [data-t=pr]").classList.add("sel");
+function set(v){on=v;document.body.classList.toggle("drawing",on);const b=$("#ink_tg");b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);if(on){const m=$("#qbox .pre.fold .more");if(m)m.click()}fit()}
+$("#ink_tg").onclick=()=>set(!on);
+const tools=[...bar.querySelectorAll("[data-t]")],mark=()=>tools.forEach(x=>x.classList.toggle("sel",x.dataset.t==tool));tools.forEach(b=>b.onclick=()=>{tool=b.dataset.t;mark()});mark();
 $("#ink_undo").onclick=()=>{if(!hist.length)return;strokes=JSON.parse(hist.pop());persist();redraw()};
 $("#ink_clr").onclick=()=>{if(!strokes.length)return;snap();strokes=[];persist();redraw()};
-window.addEventListener("resize",()=>fit());
-return{key(nk){if(nk===k)return;persist();k=nk;strokes=nk&&store[nk]?JSON.parse(JSON.stringify(store[nk])):[];hist=[];cur=null;redraw()},fit,vis(v){bar.classList.toggle("show",v);cv.classList.toggle("hide",!v);if(!v&&on)setOn(false);if(v)fit()},get state(){return{on,tool,k,n:strokes.length,store:Object.keys(store)}}}})();
+let rt=0;window.addEventListener("resize",()=>{cancelAnimationFrame(rt);rt=requestAnimationFrame(fit)});matchMedia("(prefers-color-scheme:dark)").addEventListener("change",redraw);
+return{key(nk){if(nk===k)return;persist();k=nk;strokes=nk&&store[nk]?JSON.parse(JSON.stringify(store[nk])):[];hist=[];cur=null},fit,set,has:x=>!!store[x],get on(){return on},get state(){return{on,tool,k,n:strokes.length,store:Object.keys(store)}}}})();
 
-try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)&&!GAuth.native())navigator.serviceWorker.register("sw.js")}catch(e){}
+/* ---- 取り込み・書き出し ---- */
+const gid=o=>o.ID||o.肢ID||o.問ID;
+function mergeById(old,add,key){const m=new Map(old.map(o=>[key(o),o]));add.forEach(o=>m.set(key(o),o));return[...m.values()]}
+function mergeByQ(old,add){const ids=new Set(add.map(o=>o.問ID));return old.filter(o=>!ids.has(o.問ID)).concat(add)}
+function addRec(R){if(!R.length)return;const k=r=>[r.t,r.lid,r.mine,r.res,r.decl,r.old].join("|"),seen=new Set(S.rec.map(k)),n=S.rec.length;R.forEach(r=>{if(!seen.has(k(r))){seen.add(k(r));S.rec.push(r)}});if(S.rec.length==n)return;S.rec=S.rec.slice().sort((a,b)=>{a=String(a.t);b=String(b.t);return a<b?-1:a>b?1:0});saveRec()}
+async function putData(d,add){
+if(d.q.length||d.l.length){const q=add?mergeById(S.raw.q,d.q,o=>o.問ID):(d.q.length?d.q:S.raw.q),l=add?mergeByQ(S.raw.l,d.l):(d.l.length?d.l:S.raw.l);q.sort((a,b)=>(Number(b.年度)||0)-(Number(a.年度)||0));setData(q,l);await saveData(KQ,q);await saveData(KL,l)}
+if(d.g.length){const g=add?mergeById(S.raw.g,d.g,gid):d.g;setG(g);await saveData(KG,g)}
+if(d.b.length){const b=add?mergeByQ(S.raw.b,d.b):d.b;setB(b);await saveData(KB,b)}
+if(d.k&&d.k.length){const k=add?mergeByQ(S.raw.k,d.k):d.k;setK(k);await saveData(KK,k)}}
+/* 選んだファイルの種類は、中身(見出し)で見分ける。まとめて選んでよい */
+function sniff(o){const h=k=>k in o;return h("日時")&&h("肢ID")?"r":h("空欄ID")?"b":h("記述ID")&&h("本文")?"k":h("記述ID")&&h("重要度")?"i":h("肢ID")&&h("肢本文")?"l":h("問ID")&&h("設問文")?"q":h("根拠")?"g":""}
+async function importFiles(files){if(!files.length)return;const say=t=>$("#imp_msg").textContent=t;say("読み込み中");try{const add=$("#sw_add").checked,d={q:[],l:[],g:[],b:[],k:[]},R=[],im={},all=[];
+for(const f of files){const text=(await f.text()).replace(/^\uFEFF/,"");if(/^\s*\{/.test(text)){const j=JSON.parse(text);if(j.app!="tanto")throw new Error(f.name+" は全データのファイルではありません");all.push(j);continue}
+const o=toObjs(parseCSV(text));if(!o.length)throw new Error(f.name+" が空です");const t=sniff(o[0]);if(!t)throw new Error(f.name+" の種類が分かりません");
+if(t=="r")o.forEach(x=>R.push({t:x.日時,lid:x.肢ID,mine:x["自分の○×"],res:x.結果,flag:x.要確認,decl:x.自己申告の正誤,memo:x.メモ,old:x["⚠改正で古い"],qid:x.問ID}));
+else if(t=="i")o.forEach(x=>{const v=norm(x.重要度).trim();if(x.記述ID&&/^[123]$/.test(v))im[x.記述ID]=v});else d[t]=d[t].concat(o)}
+for(const j of all){await putData({q:j.q||[],l:j.l||[],g:j.g||[],b:j.b||[],k:j.k||[]},add);if((j.q||[]).length)lsSet(KD,String(j.dver||j.ver||""));if(mergeE(j.e||[]))await saveData(KE,Object.values(S.E));if(j.i&&j.i.m&&Object.keys(j.i.m).length){setI(j.i);await saveData(KI1,S.raw.i)}if(mergeJ(j.j||[]))await saveData(KJ,jList());mergeX(j.x||[]);addRec(j.rec||[])}
+await putData(d,add);if(Object.keys(im).length){setI({ver:now(),m:add?Object.assign({},S.I,im):im});await saveData(KI1,S.raw.i)}if(d.q.length||d.l.length||d.k.length)lsSet(KD,now());addRec(R);say("読み込みました");showCount();sumSoon()}catch(e){say("読み込めません: "+e.message)}}
+$("#go_pick").onclick=()=>$("#f_in").click();$("#f_in").onchange=async e=>{const f=[...e.target.files];await importFiles(f);e.target.value=""};
+document.addEventListener("dragover",e=>e.preventDefault());document.addEventListener("drop",e=>{e.preventDefault();const f=[...e.dataTransfer.files];if(f.length){if(Scr.cur=="run")return;Scr.go("data");Boot.when(()=>importFiles(f))}});
+function showCount(){$("#cnt").innerHTML=[["問",S.Q.length],["肢",S.L.length],["記述",Object.keys(S.kById).length],["空欄",Object.keys(S.bById).length],["根拠",Object.keys(S.G).length],["重要度",Object.keys(S.I).length],["記録",S.rec.length],["本番",S.exams.length]].map(([a,b])=>`<span>${a} <b>${b}</b></span>`).join("")}
+const eList=()=>Object.values(S.E).sort((a,b)=>String(a.問ID).localeCompare(String(b.問ID)));
+const allData=()=>({app:"tanto",ver:VER,dver:lsGet(KD)||"",q:S.raw.q,l:S.raw.l,g:S.raw.g,b:S.raw.b,k:S.raw.k,e:eList(),i:S.raw.i,j:jList(),x:S.exams,rec:S.rec});
+$("#go_all").onclick=()=>saveFile("tanto_all_"+now()+".json",JSON.stringify(allData()),"application/json");
+$("#go_rec").onclick=()=>dl("tanto_rec_"+now()+".csv",csvOut([["日時","肢ID","自分の○×","結果","要確認","自己申告の正誤","メモ","⚠改正で古い","問ID"]].concat(S.rec.map(r=>[r.t,r.lid,r.mine,r.res,r.flag,r.decl,r.memo,r.old,r.qid]))));
+function wrongItems(){const lt=latest(),st=$("#sw_stat").checked,ng=id=>lt[id]&&lt[id].res=="×";const L=S.L.filter(l=>ng(l.肢ID)&&!S.K[l.問ID]&&!banned(l)&&(st||!revOf(l))).map(l=>({l}));const bad=qid=>(S.byQ[qid]||[]).some(banned);const Kw=Object.values(S.kById).filter(k=>ng(k.記述ID)&&!bad(k.問ID)&&(st||!kWarn(k))).map(k=>({k}));const Cq=Object.keys(S.K).filter(qid=>!isNum(qid)&&S.qById[qid]&&!bad(qid)&&(st||!warnQ(qid))&&(S.byQ[qid]||[]).some(l=>ng(l.肢ID))).map(qid=>({cq:S.qById[qid]}));const B=Object.values(S.bById).filter(b=>ng(b.id)).map(b=>({b}));return L.concat(Kw,Cq,B)}
+$("#go_anki").onclick=()=>{const rows=[],br=s=>esc(s).replace(/\n/g,"<br>");wrongItems().forEach(x=>{if(x.k){const k=x.k,q=S.qById[k.問ID];if(!q)return;rows.push([`【${qLabel(q)}】<br>${br(k.前文)}<br><br><b>${esc(k.記号)}</b> ${br(k.本文)}${k.型=="番号"?"<br><br>"+br(k.選択肢):""}`,`${br(kText(k,k.正解))}${k.暫定?"<br>(暫定・Claude の推定"+(k.要確認?"、要確認":"")+")":""}<br>${gOf(k.記述ID)?br(gOf(k.記述ID))+"<br>":""}問の答え: ${esc(q.正解)}${gOf(q.問ID)?"<br>"+br(gOf(q.問ID)):""}<br>${esc(q.分野||"")} ${esc(q.論点)} ${esc(q.小分類||"")}`,`短答(${q.年度})(${q.科目})`]);return}if(x.cq){const q=x.cq;rows.push([`【${qLabel(q)}】<br>${br(q.設問文)}<br><br>${(S.byQ[q.問ID]||[]).map(l=>esc(l.肢記号)+" "+br(l.肢本文)).join("<br>")}`,`${esc(q.正解)}<br>${S.K[q.問ID].map(k=>esc(k.記号+" "+k.正解)).join("、")}${gOf(q.問ID)?"<br>"+br(gOf(q.問ID)):""}<br>${esc(q.分野||"")} ${esc(q.論点)} ${esc(q.小分類||"")}`,`短答(${q.年度})(${q.科目})`]);return}if(x.b){const b=x.b,q=S.qById[b.qid];if(!q)return;rows.push([`【${qLabel(q)}】<br>${br(q.設問文)}<br><br><b>空欄${esc(b.no)}</b> に入る語句は?`,`${esc(b.ans)} ${br(b.word)}${gOf(q.問ID)?"<br>"+br(gOf(q.問ID)):""}<br>${esc(q.分野||"")} ${esc(q.論点)} ${esc(q.小分類||"")}`,`短答(${q.年度})(${q.科目})`]);return}const l=x.l,q=S.qById[l.問ID];if(!q)return;rows.push([`【${qLabel(q)}】<br>${br(q.設問文)}<br><br><b>${esc(l.肢記号)}</b> ${br(l.肢本文)}`,`${esc(l.肢の正誤)}<br>${gOf(l.肢ID)?br(gOf(l.肢ID))+"<br>":""}${br(l.正誤の根拠)}<br>正解: ${esc(q.正解)}${gOf(q.問ID)?"<br>"+br(gOf(q.問ID)):""}<br>${esc(q.分野||"")} ${esc(q.論点)} ${esc(q.小分類||"")}`,`短答(${q.年度})(${q.科目})`])});dl("tanto_anki_"+now()+".csv","#separator:Comma\r\n#html:true\r\n#tags column:3\r\n"+csvOut(rows))};
+$("#go_clr").onclick=()=>{if(confirm("端末の記録と本番の結果を消します")){S.rec=[];S.exams=[];saveX();saveRec();Mock.drop();showCount()}};
+
+/* ドライブ同期: tanto_sync フォルダの tanto_sync.json(全データの形)。問題データは版が新しい方、重要度の取り込み分も版が新しい方、直した内容と自分で付けた重要度は時刻が新しい方、記録と本番の結果は両方を合わせる */
 async function loadData(k){let v=null;try{v=await idbGet(k)}catch(e){}let ls=null;try{const t=lsGet(k);if(t)ls=JSON.parse(t)}catch(e){}return{v:v||[],ls}}
-/* ドライブ同期: tanto_sync フォルダの tanto_sync.json(全データの形)。問題データは版が新しい方、重要度の取り込み分も版が新しい方、直した内容と自分で付けた重要度は時刻が新しい方、記録は両方を合わせる */
 const SYNC={folder:"tanto_sync",file:"tanto_sync.json",backup:"tanto_sync_前回.json",app:"tanto"};
 let syncing=false;
 function syncApply(r,dirty){let n=0;const rv=String(r.dver||"");
 if((r.q||[]).length&&(!S.raw.q.length||rv>(lsGet(KD)||""))){setData(r.q,r.l||[]);dirty.add(KQ).add(KL);if((r.g||[]).length){setG(r.g);dirty.add(KG)}if((r.b||[]).length){setB(r.b);dirty.add(KB)}if((r.k||[]).length){setK(r.k);dirty.add(KK)}setK(S.raw.k);lsSet(KD,rv);n++}
-const m=mergeE(r.e||[]);if(m){dirty.add(KE);n+=m}if(r.i&&r.i.m&&Object.keys(r.i.m).length&&String(r.i.ver||"")>String(S.raw.i.ver||"")){setI(r.i);dirty.add(KI1);n++}const mj=mergeJ(r.j||[]);if(mj){dirty.add(KJ);n+=mj}const c=S.rec.length;addRec(r.rec||[]);return n+S.rec.length-c}
+const m=mergeE(r.e||[]);if(m){dirty.add(KE);n+=m}if(r.i&&r.i.m&&Object.keys(r.i.m).length&&String(r.i.ver||"")>String(S.raw.i.ver||"")){setI(r.i);dirty.add(KI1);n++}const mj=mergeJ(r.j||[]);if(mj){dirty.add(KJ);n+=mj}n+=mergeX(r.x||[]);const c=S.rec.length;addRec(r.rec||[]);return n+S.rec.length-c}
 function syncBox(){Ui.show($("#gcid_box"),!GAuth.native()&&!GAuth.sharedId());if(document.activeElement!==$("#gcid"))$("#gcid").value=GAuth.ownId()}
-async function doSync(){if(syncing)return;const say=t=>$("#sync_msg").textContent=t;if(!GAuth.ok()){say("クライアント ID がありません");return}
-syncing=true;say("同期中");const dirty=new Set();
+async function doSync(){if(syncing)return;const say=t=>{const e=$("#sync_msg");e.textContent=t;Ui.show(e,!!t)};if(!GAuth.ok()){say("クライアント ID がありません");return}
+syncing=true;const busy=v=>{const b=$("#go_sync");if(b)b.disabled=v};busy(true);say("同期中");const dirty=new Set();
 try{const res=await DriveSync.sync({folder:SYNC.folder,file:SYNC.file,backup:SYNC.backup,app:SYNC.app,data:allData,apply:r=>syncApply(r,dirty)});
 const V={[KQ]:()=>S.raw.q,[KL]:()=>S.raw.l,[KG]:()=>S.raw.g,[KB]:()=>S.raw.b,[KK]:()=>S.raw.k,[KE]:eList,[KI1]:()=>S.raw.i,[KJ]:jList};for(const k of dirty)await saveData(k,V[k]());
-say(`同期しました ${now().replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,"$2/$3 $4:$5")}(取り込み ${res.merged}件)`);showCount();stats();const o=sumSave();if(o)await StudySummary.drive(o).catch(e=>console.warn("学習の要約",e))}
-catch(e){say("同期できません: "+(e.message||e))}finally{syncing=false}}
-$("#go_sync").onclick=()=>doSync();
-$("#gcid").onchange=()=>{GAuth.setClientId($("#gcid").value.trim());$("#sync_msg").textContent="";syncBox()};
+say(`同期しました ${tShort(now())}(取り込み ${res.merged}件)`);showCount();const o=sumSave();if(o)await StudySummary.drive(o).catch(e=>console.warn("学習の要約",e))}
+catch(e){say("同期できません: "+(e.message||e))}finally{syncing=false;busy(false)}}
+$("#gcid").onchange=()=>{GAuth.setClientId($("#gcid").value.trim());Ui.show($("#sync_msg"),false);syncBox()};
 
-(async function init(){loadRec();const p=pref();if(p.unit)$("#fl_unit").value=p.unit;if(p.blank)$("#fl_blank").value=p.blank;try{const[q,l,g,b,k,e]=await Promise.all([KQ,KL,KG,KB,KK,KE].map(loadData));if(e.v.length)setE(e.v);if(k.v.length||e.v.length)setK(k.v);if(q.v.length)setData(q.v,l.v);if(e.v.length)setK(S.raw.k);const ii=await loadData(KI1),jj=await loadData(KJ);setI(ii.v.m?ii.v:ii.ls);setJ(jj.v.length?jj.v:jj.ls||[]);if(g.v.length)setG(g.v);if(b.v.length)setB(b.v);const d={q:q.ls||[],l:l.ls||[],g:g.ls||[],b:b.ls||[]};if(d.q.length||d.l.length||d.g.length||d.b.length)await putData(d,true)}catch(e){$("#imp_msg").textContent="保存できません: "+e.message}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}show(S.Q.length?"q":"imp");document.body.dataset.ready="1";sumSave();syncBox();GAuth.preload()})();
+/* ---- 起動 ---- */
+Seg.mount($("#fl_mode"),[["all","全部"],["new","未回答"],["wrong","間違い"],["warn","⚠"]],"all",()=>List.render());
+Seg.mount($("#fl_imp"),[["","重要度"],["1","1"],["2","2"],["3","3"],["0","なし"]],"",()=>List.render());
+(()=>{const p=pref();if(p.unit)$("#fl_unit").value=p.unit;if(p.blank)$("#fl_blank").value=p.blank;$("#sw_auto").checked=!!p.auto;$("#sw_ans").checked=!!p.ans;
+const re=()=>List.render();$("#fl_subj").onchange=()=>{fillField();re()};$("#fl_field").onchange=()=>{fillTopic();re()};["#fl_year","#fl_topic","#fl_sort","#sw_shuf","#sw_show"].forEach(i=>$(i).onchange=re);
+["#fl_unit","#fl_blank"].forEach(i=>$(i).onchange=()=>{setPref({unit:$("#fl_unit").value,blank:$("#fl_blank").value});sumSoon();re()});$("#sw_auto").onchange=e=>setPref({auto:e.target.checked});$("#sw_ans").onchange=e=>{setPref({ans:e.target.checked});List.render(true)};
+let t=0;$("#fl_q").oninput=()=>{clearTimeout(t);t=setTimeout(re,180)}})();
+document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea")||e.ctrlKey||e.metaKey||e.altKey)return;const it=e.target.closest(".it");if(it&&e.key=="Enter"){it.click();return}
+if(Scr.cur!="run")return;const c=s=>{const b=$(s);if(b&&!b.disabled){e.preventDefault();b.click()}};if(e.key=="ArrowLeft")c("#r_prev");else if(e.key=="ArrowRight")c("#r_next");else if(e.key=="Enter"&&!e.target.closest("button"))c("#go_grade,#bar #r_next,#go_mark,#go_more,#go_again,#go_done");
+else if(/^[1-9]$/.test(e.key)&&Run.kind=="learn"&&Run.items.length&&!Run.end&&Run.quick()){const b=(Run.two()?$$("#bar [data-l]"):$$("#qbox .op"))[e.key-1];if(b&&!b.disabled)b.click()}});
+/* 画面の控え(sw.js): 新しい版が入ったら、解いている途中でなければ1回だけ開き直す */
+try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)&&!GAuth.native()){const had=!!navigator.serviceWorker.controller;let once=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||once)return;once=true;const go=()=>{if(Scr.cur=="home"&&!syncing)location.reload();else setTimeout(go,3000)};go()});navigator.serviceWorker.register("sw.js")}}catch(e){}
+
+(async function init(){try{history.scrollRestoration="manual";if(history.state&&history.state.deep)history.replaceState(null,"")}catch(e){}
+const h=lsJson(KH,null);if(h&&h.v==1){Home.draw(h)}Scr.go("home");await new Promise(r=>setTimeout(r));
+loadRec();S.exams=lsJson(KX,[])||[];if(!Array.isArray(S.exams))S.exams=[];
+try{const[q,l,g,b,k,e,ii,jj]=await Promise.all([KQ,KL,KG,KB,KK,KE,KI1,KJ].map(loadData));S.raw.k=k.v;if(e.v.length)e.v.forEach(x=>{if(x&&x.問ID)S.E[x.問ID]=x});if(q.v.length)setData(q.v,l.v);if(k.v.length||e.v.length)setK(k.v);setI(ii.v.m?ii.v:ii.ls);setJ(jj.v.length?jj.v:jj.ls||[]);if(g.v.length)setG(g.v);if(b.v.length)setB(b.v);const d={q:q.ls||[],l:l.ls||[],g:g.ls||[],b:b.ls||[]};if(d.q.length||d.l.length||d.g.length||d.b.length)await putData(d,true)}catch(e){Ui.toast("保存できません: "+e.message)}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+document.body.dataset.ready="1";Boot.ready=true;if(Scr.cur=="home"){Home.render();Bar.set(Home.bar)}else if(Scr.cur=="list")List.render();else if(Scr.cur=="exam")Mock.renderPick();else if(Scr.cur=="data")showCount();if(!S.Q.length&&Scr.cur=="home")Bar.set(Home.bar);syncBox();GAuth.preload();Boot.done()})();
 </script></body></html>
