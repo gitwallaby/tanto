@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>tanto_tool 202612251346</title>
+<title>tanto_tool 202612251613</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#223344">
 <style>
 /* T の見た目の決まり。色・文字の大きさ(3段)・余白はここだけで決める。進みの色: 緑=正解・赤=誤・灰=未回答 */
@@ -359,7 +359,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;z-index:9;height:v
 #ver{bottom:calc(3px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
 </style>
 <!-- /part:SafeArea -->
-<!-- part:StudySummary v202612251346 needs:GAuth -->
+<!-- part:StudySummary v202612251613 needs:GAuth -->
 <script>
 /* StudySummary: 学習の要約(数だけ)を作り、ほかのアプリ(A)が読める所に置く部品。
    StudySummary.count([{subject, ids:[記録の番号]}], 記録[{t:"YYYYMMDDhhmm", lid, res:"○"|"×"|…}]) = 要約
@@ -389,7 +389,7 @@ if(err)throw err;return false}
 return{KEY,count,store,drive}})();
 </script>
 <!-- /part:StudySummary -->
-<!-- part:Progress v202612251346 needs:Ui -->
+<!-- part:Progress v202612251613 needs:Ui -->
 <style>
 .pg-row{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:var(--s2)}
 .pg-bar{display:flex;height:8px;border-radius:4px;background:var(--no);overflow:hidden;margin-top:var(--s1)}
@@ -406,7 +406,7 @@ return(o.pos?`<div class="pg-row"><span class="big">${o.pos[0]}/${o.pos[1]}</spa
 +`<div class="pg-row mu"><span>${Ui.esc(o.label)}</span><span>${c.solved}/${c.total}</span></div>${Progress.bar([["ok",c.correct],["ng",c.weak],["etc",Math.max(0,c.solved-c.correct-c.weak)]],c.total)}`}};
 </script>
 <!-- /part:Progress -->
-<div id="ver">202612251346</div>
+<div id="ver">202612251613</div>
 <nav id="nav"><button data-s="imp">取り込み</button><button data-s="q">出題</button><button data-s="wr">一覧</button><button data-s="ex">書き出し</button></nav>
 
 <section id="s_imp"><div class="card">
@@ -442,7 +442,7 @@ return(o.pos?`<div class="pg-row"><span class="big">${o.pos[0]}/${o.pos[1]}</spa
 <div id="inkbar"></div>
 
 <script>
-const VER="202612251346";
+const VER="202612251613";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=Ui.esc;
 $("#picks_csv").innerHTML=[["問 CSV","f_q"],["肢 CSV","f_l"],["根拠 CSV","f_g"],["空欄 CSV","f_b"],["記述 CSV","f_k"],["重要度 CSV","f_i"],["記録 CSV","f_r"]].map(([l,i])=>Pick.html(l,i,".csv,text/csv",true)).join("");
