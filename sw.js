@@ -1,5 +1,5 @@
-// tanto_tool 版 202612250030 : 画面を一度開くと電波がなくても開けるようにする(画面ファイルのみ。問題データは端末の保存領域にあり、ここには入らない)
-var CACHE = "tanto2-202612250030";
+// tanto_tool 版 202612251346 : 画面を一度開くと電波がなくても開けるようにする(画面ファイルのみ。問題データは端末の保存領域にあり、ここには入らない)
+var CACHE = "tanto2-202612251346";
 var FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));
