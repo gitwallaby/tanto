@@ -35,6 +35,11 @@
         </provider>
     </application>
 
+    <!-- Gemini アプリが入っているかを見て、あれば開くため -->
+    <queries>
+        <package android:name="com.google.android.apps.bard" />
+    </queries>
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
