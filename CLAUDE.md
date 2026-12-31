@@ -36,11 +36,14 @@
 
 ## 作り
 - 部品は `<!-- part:名前 -->` 〜 `<!-- /part:名前 -->`。画面のことを知らない作りにする。
-  Ui・Btn・Seg・Bar・Choice・Imp・KEdit・Progress・Srs・HeatMap・Exam・TopBar・Limit・AskBox・Gemini・Ink・GAuth・DriveSync・StudySummary
+  Ui・Btn・Seg・Bar・Choice・Imp・Amend・KEdit・Progress・Srs・HeatMap・Exam・TopBar・Limit・AskBox・Gemini・Ink・GAuth・DriveSync・StudySummary
 - 画面の役割ごとのまとまりは最後の script の中。
   Rec・Find・Review・Home・Filter・List・Scr・Boot・Run・View・Ask・Mock・Ink。採点は `judge`(画面を持たない)
 - 色・文字の大きさ・余白・角は、最初の style の変数だけで決める。部品に直接書かない。
 - 解く画面は、どの出し方でも同じ: 上=中断・道具(指/赤ペン/黄色マーカー/消しゴム/取消/やり直し)・目次、下=← 🏴 →。1問だけの出題は目次が無く、30秒で時間切れ。
+- 法改正の印は `改正` の表(ID・種別[逆/制/確]・条文・施行日・内容。保存は `tanto_m_v1`)で付ける。印は知らせるだけで、出題からは外さない。
+- 「改正により没肢」は利用者がボタンで決める(保存は `tanto_dead_v1`)。自動で没肢にしない。記録は残し、いつでも戻せる。没肢のある問は、問別と本番では問ごと外れる。
+- データの直しは、変えた問だけの取り込みファイル(`part:1` の付いた JSON)で渡せる。いつも今ある分に足す。
 - 学習の数は `tt_study_summary_v1` とドライブの `tanto_study_summary.json` で A(accomplish)に渡す。今ある欄の名前と値を変えない。
 
 ## 話し方
