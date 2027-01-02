@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>tanto_tool 202612312153</title>
+<title>tanto_tool 202701021728</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f2f5fa" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0f141d" media="(prefers-color-scheme:dark)">
 <style>
@@ -30,7 +30,7 @@ section.on{display:block}
 .in{animation:fade .16s ease-out}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style></head><body>
-<!-- part:Ui v202612312153 needs:なし -->
+<!-- part:Ui v202701021728 needs:なし -->
 <style>
 .card{background:var(--card);border-radius:var(--r2);padding:var(--s3);margin:0 0 var(--s2);box-shadow:var(--shade);overflow-wrap:anywhere}
 .card.st-ok,.card.st-ng,.card.st-no{border-left:4px solid var(--no)}
@@ -57,7 +57,7 @@ return'<div class="tx">'+Ui.plain(t).split("\n").filter(x=>x.trim()).map(x=>{con
 toast(t){let d=document.getElementById("toast");if(d)d.remove();d=document.createElement("div");d.id="toast";d.className="in";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}};
 </script>
 <!-- /part:Ui -->
-<!-- part:Btn v202612312153 needs:Ui -->
+<!-- part:Btn v202701021728 needs:Ui -->
 <style>
 button{font:inherit;color:inherit;transition:transform .08s,background-color .12s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:active{transform:scale(.97)}button:disabled{opacity:.45}
 :focus-visible{outline:3px solid var(--base);outline-offset:2px}
@@ -73,7 +73,7 @@ button{font:inherit;color:inherit;transition:transform .08s,background-color .12
 window.Btn={html(label,o){o=o||{};const c=["b",o.kind=="sub"||!o.kind?"":o.kind,o.wide?"wide":"",o.xl?"xl":"",o.cls].filter(Boolean).join(" ");return`<button type="button"${o.id?` id="${o.id}"`:""} class="${c}"${o.attr?" "+o.attr:""}>${o.raw?label:Ui.esc(label)}</button>`}};
 </script>
 <!-- /part:Btn -->
-<!-- part:Seg v202612312153 needs:Ui -->
+<!-- part:Seg v202701021728 needs:Ui -->
 <style>
 .seg{display:flex;border:1px solid var(--line);border-radius:var(--r1);overflow:hidden;background:var(--card)}
 .seg button{flex:1 1 auto;min-width:var(--tap);min-height:var(--tap);padding:0 var(--s1);border:0;border-left:1px solid var(--line);background:none}.seg button:first-child{border-left:0}
@@ -86,7 +86,7 @@ const draw=()=>el.querySelectorAll("button").forEach(b=>{const on=b.dataset.v==c
 Object.defineProperty(el,"value",{configurable:true,get:()=>cur,set:v=>{cur=v;draw()}});el.onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.v==cur)return;cur=b.dataset.v;draw();fn&&fn(cur)};draw()}};
 </script>
 <!-- /part:Seg -->
-<!-- part:Bar v202612312153 needs:Btn -->
+<!-- part:Bar v202701021728 needs:Btn -->
 <style>
 .bar{position:fixed;left:0;right:0;bottom:calc(var(--navh) + var(--sab));z-index:7;padding:var(--s2);background:linear-gradient(transparent,var(--bg) 14px)}
 .bar>div{max-width:calc(var(--wmax) - var(--s2)*2);margin:0 auto;display:flex;gap:var(--s1);align-items:stretch}
@@ -102,7 +102,7 @@ window.Bar={set(html){const b=document.getElementById("bar");Ui.show(b,!!html);b
 main:(label,id,o)=>Btn.html(label,Object.assign({kind:"main",xl:1,cls:"grow",id},o))};
 </script>
 <!-- /part:Bar -->
-<!-- part:Choice v202612312153 needs:Ui・Btn -->
+<!-- part:Choice v202701021728 needs:Ui・Btn -->
 <style>
 .op{display:flex;width:100%;min-height:var(--tap);text-align:left;align-items:flex-start;gap:var(--s1);padding:var(--s2);margin:0 0 var(--s1);border:1px solid var(--line);border-radius:var(--r1);background:var(--card);line-height:1.7}
 .op b{flex:none;min-width:1.4em}.op.sel{background:var(--soft);border-color:var(--base);box-shadow:inset 0 0 0 1px var(--base)}
@@ -119,7 +119,7 @@ two:(id,list,cur,done,right)=>`<div class="ox">${list.map(o=>Btn.html(o.t,{cls:(
 bind(root,fn){root.querySelectorAll("button[data-l][data-v]").forEach(b=>b.onclick=()=>fn(b.dataset.l,b.dataset.v))}};
 </script>
 <!-- /part:Choice -->
-<!-- part:Imp v202612312153 needs:Ui・Btn -->
+<!-- part:Imp v202701021728 needs:Ui・Btn -->
 <style>
 .imp{display:flex;flex-wrap:wrap;gap:var(--s1);align-items:center;font-size:var(--f1);color:var(--mu)}
 .imp .b{min-width:var(--tap);padding:0;font-size:var(--f2)}.imp .b.on.p{background:var(--soft);color:var(--base);border-style:dashed}
@@ -133,7 +133,7 @@ redraw(id,v,p){document.querySelectorAll("[data-imp]").forEach(e=>{if(e.dataset.
 on(fn){document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-iv]");if(b){e.stopPropagation();fn(b.closest("[data-imp]").dataset.imp,b.dataset.iv)}},true)}};
 </script>
 <!-- /part:Imp -->
-<!-- part:Amend v202612312153 needs:Ui・Btn -->
+<!-- part:Amend v202701021728 needs:Ui・Btn -->
 <style>
 .am{display:inline-block;padding:0 var(--s1);border:1px solid var(--wn);border-radius:var(--s1);color:var(--wn);font-size:var(--f1);font-weight:700;line-height:1.6;white-space:nowrap}
 .aml{border-left:3px solid var(--wn);padding-left:var(--s2)}
@@ -151,7 +151,7 @@ redraw(id,on){document.querySelectorAll("[data-dead]").forEach(e=>{if(e.dataset.
 on(fn){document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-dead]");if(b){e.stopPropagation();fn(b.dataset.dead)}},true)}};
 </script>
 <!-- /part:Amend -->
-<!-- part:KEdit v202612312153 needs:Ui・Btn -->
+<!-- part:KEdit v202701021728 needs:Ui・Btn -->
 <style>
 .ke textarea{width:100%;min-height:96px;padding:var(--s2);font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:var(--r1)}
 .ke input.sym{width:7em}
@@ -185,7 +185,7 @@ const msg=t=>{root.querySelector("#ke_msg").textContent=t};
 draw()}};
 </script>
 <!-- /part:KEdit -->
-<!-- part:Progress v202612312153 needs:Ui -->
+<!-- part:Progress v202701021728 needs:Ui -->
 <style>
 .pg{display:flex;gap:2px;height:8px;border-radius:4px;background:var(--no);overflow:hidden}.pg i{display:block;height:100%;transition:width .2s}
 .pg .ok{background:var(--ok)}.pg .ng{background:var(--ng)}.pg .at{background:var(--base)}.pg .etc{background:var(--mu)}
@@ -195,7 +195,7 @@ draw()}};
 window.Progress={bar:(segs,total)=>`<div class="pg">${segs.filter(([c,n])=>n&&total).map(([c,n])=>`<i class="${c}" style="width:${n*100/total}%;min-width:3px"></i>`).join("")}</div>`};
 </script>
 <!-- /part:Progress -->
-<!-- part:Srs v202612312153 needs:なし -->
+<!-- part:Srs v202701021728 needs:なし -->
 <script>
 /* Srs: 復習の間隔。間違えると翌日、そのあと予定の日以降に正解するたびに 3・7・14・30・60・120日後へ伸びる。
    予定より早い正解では間隔を変えない。1回も間違えていないものは入らない。
@@ -208,7 +208,7 @@ if(e.day<s.due)return{lv:s.lv,due:s.due,last:e.day,ng:s.ng};const lv=Math.min(s.
 plan:ev=>ev.reduce(Srs.step,null)};
 </script>
 <!-- /part:Srs -->
-<!-- part:HeatMap v202612312153 needs:Ui -->
+<!-- part:HeatMap v202701021728 needs:Ui -->
 <style>
 .hm{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:var(--s1)}
 .hm button{--h:var(--mu);--a:0%;min-height:62px;padding:var(--s1) var(--s1) var(--s1) var(--s2);text-align:left;border:1px solid var(--line);border-left:4px solid color-mix(in srgb,var(--h) var(--e,0%),var(--no));border-radius:var(--r1);background:color-mix(in srgb,var(--h) var(--a),var(--card));line-height:1.35}
@@ -222,7 +222,7 @@ return`--h:color-mix(in srgb,var(${c}) ${k}%,color-mix(in srgb,var(--mu) 45%,var
 tile:(name,o,attr)=>`<button type="button" ${attr} style="${HeatMap.style(o.solved,o.correct,o.total)}"><span>${Ui.esc(name)}</span><b class="num">${o.solved?Math.round(o.correct*100/o.solved)+"%":"–"}</b><span class="c num">${o.solved}/${o.total}</span></button>`};
 </script>
 <!-- /part:HeatMap -->
-<!-- part:Exam v202612312153 needs:なし -->
+<!-- part:Exam v202701021728 needs:なし -->
 <script>
 /* Exam: 本番の決まりだけ(画面を持たない)。1科目30分・30点、部分点は備考(「2問正解で部分点1点」「順不同(部分点1点)」)のとおり */
 window.Exam={ORDER:["憲法","行政法","民法","商法","民訴","刑法","刑訴"],GROUP:[["公法",["憲法","行政法"]],["民事",["民法","商法","民訴"]],["刑事",["刑法","刑訴"]]],MIN:30,
@@ -235,7 +235,7 @@ clock(s){const o=s<0,x=Math.abs(Math.round(s));return(o?"+":"")+Math.floor(x/60)
 span:ms=>{const s=Math.round(ms/1000);return s>=60?`${Math.floor(s/60)}分${String(s%60).padStart(2,"0")}秒`:s+"秒"}};
 </script>
 <!-- /part:Exam -->
-<!-- part:TopBar v202612312153 needs:Btn -->
+<!-- part:TopBar v202701021728 needs:Btn -->
 <style>
 .top{display:flex;gap:var(--s1);align-items:center;justify-content:space-between}.top>.b{flex:none;padding:0 var(--s1)}
 .tools{display:flex;flex:0 1 264px;min-width:0;margin:0 auto}.tools button{flex:1;min-width:0;height:var(--tap);padding:0;border:2px solid transparent;border-radius:var(--r1);background:none;font-size:var(--f3);line-height:1}
@@ -250,7 +250,7 @@ const bs=[...el.querySelectorAll("[data-t]")],[u,r]=["#ink_undo","#ink_redo"].ma
 return{set:t=>bs.forEach(b=>{const on=b.dataset.t==t;b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on)}),can(a,b){u.disabled=!a;r.disabled=!b}}}};
 </script>
 <!-- /part:TopBar -->
-<!-- part:Limit v202612312153 needs:なし -->
+<!-- part:Limit v202701021728 needs:なし -->
 <style>
 .lim{height:10px;border-radius:5px;background:var(--no);overflow:hidden;margin-top:var(--s1)}.lim i{display:block;height:100%;background:var(--base);transition:width .15s}.lim.few i{background:var(--ng)}
 </style>
@@ -259,7 +259,7 @@ return{set:t=>bs.forEach(b=>{const on=b.dataset.t==t;b.classList.toggle("sel",on
 window.Limit={SEC:30,draw(el,left){const s=Math.max(0,Math.ceil(left));if(el.dataset.s===String(s)&&el.firstChild)return;el.dataset.s=s;el.className="lim"+(s<=10?" few":"");el.setAttribute("role","timer");el.setAttribute("aria-label","残り"+s+"秒");if(!el.firstChild)el.innerHTML="<i></i>";el.firstChild.style.width=s*100/Limit.SEC+"%"}};
 </script>
 <!-- /part:Limit -->
-<!-- part:AskBox v202612312153 needs:Ui・Btn -->
+<!-- part:AskBox v202701021728 needs:Ui・Btn -->
 <style>
 .ask .ck{margin:0}.ask input[type=text]{margin-top:var(--s1)}.ask .row select{flex:1 1 12em;width:auto}
 </style>
@@ -270,7 +270,7 @@ bind(root,fn,send,mode){root.querySelectorAll("[data-ask]").forEach(e=>{const id
 c.onchange=()=>{Ui.show(q,c.checked);out()};q.oninput=out;if(b)b.onclick=()=>send(id);if(m)m.onchange=()=>mode(m.value)})}};
 </script>
 <!-- /part:AskBox -->
-<!-- part:Gemini v202612312153 needs:GAuth -->
+<!-- part:Gemini v202701021728 needs:GAuth -->
 <style>.fbcopy{position:fixed;left:-999px;top:0}</style>
 <script>
 /* Gemini: 質問文をコピーして Gemini を開く。アプリの中では端末の Gemini アプリ(無ければブラウザ)、ブラウザでは gemini.google.com */
@@ -280,13 +280,13 @@ async ask(t){this.last=t;if(!this.copy(t))try{await navigator.clipboard.writeTex
 open(){const p=GAuth.native()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AcGemini,web=()=>window.open(this.URL,"_blank");if(p)p.open().catch(web);else web()}};
 </script>
 <!-- /part:Gemini -->
-<!-- part:Ink v202612312153 needs:TopBar -->
+<!-- part:Ink v202701021728 needs:TopBar -->
 <style>
 #ink{position:absolute;left:0;top:0;z-index:4;pointer-events:none;touch-action:auto}
 body.drawing #ink{pointer-events:auto;touch-action:none}
 </style>
 <!-- /part:Ink -->
-<!-- part:GAuth v202612241813 needs:(なし) -->
+<!-- part:GAuth v202701021728 needs:(なし) -->
 <script>
 /* GAuth: Google の許可(トークン)を取る部品。ブラウザでは Google のログイン小窓(Google Identity Services)、
    アプリ(Android)では端末の許可画面(プラグイン AcAuth / BmAuth)を使う。秘密の値はページに書かない(クライアント ID は秘密ではない)。
@@ -314,7 +314,7 @@ window.GAuth = (function () {
     if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
     if (!gisP) gisP = new Promise(function (res, rej) {
       var x = document.createElement("script"); x.src = "https://accounts.google.com/gsi/client"; x.async = true;
-      x.onload = function () { res(); }; x.onerror = function () { gisP = null; x.remove(); rej(new Error("Google のログイン部品を読み込めません(ネット接続か、ブラウザの保護機能を確認)")); };
+      x.onload = function () { res(); }; x.onerror = function () { gisP = null; x.remove(); var er = new Error("Google のログイン部品を読み込めません"); er.code = "no_login"; rej(er); };
       document.head.appendChild(x);
     });
     return gisP;
@@ -338,7 +338,7 @@ window.GAuth = (function () {
               if (g.indexOf(scopes[0]) < 0) { var e2 = new Error("必要な許可のチェックが外れています"); e2.code = "access_denied"; rej(e2); return; }
               res(keep(scopes, r.access_token, r.expires_in, g));
             },
-            error_callback: function (e) { rej(new Error("ログインの小窓が開かないか、閉じられました(" + ((e && e.type) || "") + ")")); }
+            error_callback: function (e) { var er = new Error("ログインの小窓が開かないか、閉じられました"); er.code = (e && e.type) || "popup"; rej(er); }
           }).requestAccessToken({ prompt: "" });
         } catch (e) { rej(e); }
       }
@@ -359,14 +359,15 @@ window.GAuth = (function () {
 })();
 </script>
 <!-- /part:GAuth -->
-<!-- part:DriveSync v202612242355 needs:GAuth -->
+<!-- part:DriveSync v202701021728 needs:GAuth -->
 <script>
 /* DriveSync: 記録を Google ドライブの固定名ファイルと混ぜ合わせる部品(アプリを選ばない)。
    記録の形は { days: {日付: {欄: 値}}, そのほかの欄… , mt: {d: {"日付|欄": 直した時刻}, s: {欄: 直した時刻}} }。
    DriveSync.stamps(state) = mt を用意する / DriveSync.snap(state, 欄の名前の配列) = 比べる用の控え
    DriveSync.track(state, 欄, 控え) = 控えから変わった所に今の時刻を付けて、新しい控えを返す(保存のたびに呼ぶ)
    DriveSync.merge(手元, 相手, 欄) = 直した時刻が新しい方を欄ごとに取り込む(戻り値=取り込んだ数)
-   DriveSync.sync({folder, file, backup, app, data(), apply(相手の記録)→数, extra:[ファイル名…]}) = Promise<{merged, others, wrote, extra, readOk}>
+   DriveSync.sync({folder, file, backup, app, data(), apply(相手の記録)→数, empty()→手元に何も無いか, extra:[ファイル名…]}) = Promise<{merged, others, wrote, extra, readOk}>
+   DriveSync.why(エラー) = 失敗の理由(短い日本語)
    書くのは、このアプリ自身が作ったファイルだけ。上書きの前に、直前の中身を backup の名前で残す */
 window.DriveSync = (function () {
   var OWN = "https://www.googleapis.com/auth/drive.file", READ = "https://www.googleapis.com/auth/drive.readonly";
@@ -413,6 +414,41 @@ window.DriveSync = (function () {
     return n;
   }
   function readOff() { try { return localStorage.getItem(OFF_KEY) === "1"; } catch (e) { return false; } }
+  /* 通信。返事が来ないときは打ち切り、読む・中身を送る通信だけは、切れたときと混んでいるときにやり直す(作る通信はやり直すと2つできるので、しない) */
+  var WAIT = 180000, GAPS = [1000, 3000];
+  function call(tok, url, opt) {
+    var again = !opt || opt.method !== "POST", n = 0;
+    function one() {
+      var c = new AbortController(), t = setTimeout(function () { c.abort(); }, WAIT);
+      return GAuth.api(tok, url, Object.assign({ signal: c.signal }, opt)).then(function (r) { clearTimeout(t); return r; }, function (e) {
+        clearTimeout(t);
+        if (again && n < GAPS.length && e.name !== "AbortError" && (!e.status || e.status === 429 || e.status >= 500)) return new Promise(function (ok) { setTimeout(ok, GAPS[n++]); }).then(one);
+        throw e;
+      });
+    }
+    return one();
+  }
+  function limit(p, ms, code) { return new Promise(function (ok, ng) { var t = setTimeout(function () { var e = new Error("時間切れ"); e.code = code; ng(e); }, ms); p.then(function (x) { clearTimeout(t); ok(x); }, function (e) { clearTimeout(t); ng(e); }); }); }
+  function why(e) {
+    var m = String((e && e.message) || e), c = (e && e.code) || "", s = (e && e.status) || 0, n = s ? "(" + s + ")" : "";
+    if (c === "popup_failed_to_open") return "ログインの窓が止められました。ブラウザでポップアップを許可してください";
+    if (c === "popup_closed") return "ログインの窓が閉じられました";
+    if (c === "no_login") return "ログインの窓を出せません。ネットの接続か、広告を止める機能を確かめてください";
+    if (c === "login_wait") return "ログインが終わりませんでした。もう一度押してください";
+    if (c === "invalid_client" || /invalid_client|client was not found/i.test(m)) return "クライアント ID が違います";
+    if (/: 10(:|$)/.test(m)) return "このアプリが Google に登録されていません(10)";
+    if (/: 16(:|$)/.test(m)) return "許可の画面が閉じられました(16)";
+    if (/: 7(:|$)/.test(m)) return "ネットにつながりません(7)";
+    if (s === 401) return "ログインの期限が切れました。もう一度押してください" + n;
+    if (s === 403 && /storage/i.test(m)) return "ドライブの空きが足りません" + n;
+    if (s === 429 || s >= 500 || (s === 403 && /rate|quota/i.test(m))) return "Google が混み合っています。少し待って、もう一度押してください" + n;
+    if (s === 403) return /has not been used|disabled/i.test(m) ? "Google の設定で、ドライブが使えるようになっていません" + n : "ドライブを使う許可がありません" + n;
+    if (s === 404) return "ドライブのファイルが見つかりません。もう一度押してください" + n;
+    if (c === "slow" || (e && e.name === "AbortError")) return "時間がかかりすぎました。電波のよい所で、もう一度押してください";
+    if (e && e.name === "SyntaxError") return "ドライブのファイルが読めない形になっています";
+    if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return "通信が切れました。もう一度押してください";
+    return m;
+  }
   /* 書く許可(このアプリのファイル)と、読む許可(ほかの端末・道具が作ったファイル)。読む許可は断られてもよい */
   function tokens() {
     if (GAuth.native()) {
@@ -429,14 +465,14 @@ window.DriveSync = (function () {
   }
   function q(s) { return "'" + String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'"; }
   function list(tok, query) {
-    return GAuth.api(tok, API + "?spaces=drive&pageSize=30&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime,isAppAuthorized)&q=" + encodeURIComponent(query + " and trashed=false")).then(function (r) { return r.json(); }).then(function (j) { return j.files || []; });
+    return call(tok, API + "?spaces=drive&pageSize=30&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime,isAppAuthorized)&q=" + encodeURIComponent(query + " and trashed=false")).then(function (r) { return r.json(); }).then(function (j) { return j.files || []; });
   }
   function mine(fs) { return fs.filter(function (f) { return f.isAppAuthorized !== false; })[0] || null; }
-  function read(tok, id) { return GAuth.api(tok, API + "/" + id + "?alt=media").then(function (r) { return r.json(); }); }
+  function read(tok, id) { return limit(call(tok, API + "/" + id + "?alt=media").then(function (r) { return r.json(); }), WAIT, "slow"); }
   /* T 版の違い: 問題データ込みで 5MB を超えるので、resumable(送り先を先にもらって中身を送る)で書く */
   function send(tok, method, url, meta, body) {
-    return GAuth.api(tok, url, { method: method, headers: { "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": "application/json" }, body: JSON.stringify(meta) })
-      .then(function (r) { var to = r.headers.get("Location"); if (!to) throw new Error("Google の送り先を受け取れませんでした"); return GAuth.api(tok, to, { method: "PUT", headers: { "Content-Type": "application/json" }, body: body }); });
+    return call(tok, url, { method: method, headers: { "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": "application/json" }, body: JSON.stringify(meta) })
+      .then(function (r) { var to = r.headers.get("Location"); if (!to) throw new Error("Google の送り先を受け取れませんでした"); return call(tok, to, { method: "PUT", headers: { "Content-Type": "application/json" }, body: body }); });
   }
   function create(tok, name, parent, body) { return send(tok, "POST", UP + "?uploadType=resumable&fields=id", { name: name, parents: [parent], mimeType: "application/json" }, body); }
   function write(tok, id, body) { return send(tok, "PATCH", UP + "/" + id + "?uploadType=resumable", {}, body); }
@@ -446,7 +482,7 @@ window.DriveSync = (function () {
   function folderId(tok, name) {
     return list(tok, "name=" + q(name) + " and mimeType=" + q(FOLDER)).then(function (fs) {
       var f = mine(fs); if (f) return f.id;
-      return GAuth.api(tok, API + "?fields=id", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: name, mimeType: FOLDER }) }).then(function (r) { return r.json(); }).then(function (j) { return j.id; });
+      return call(tok, API + "?fields=id", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: name, mimeType: FOLDER }) }).then(function (r) { return r.json(); }).then(function (j) { return j.id; });
     });
   }
   /* 同じ名前のファイルをドライブ全体から全部読む(読めないもの・形が違うものは飛ばす) */
@@ -456,7 +492,7 @@ window.DriveSync = (function () {
     }).then(function (a) { return a.filter(Boolean); });
   }
   function sync(o) {
-    return tokens().then(function (t) {
+    return limit(tokens(), WAIT, "login_wait").then(function (t) {
       var res = { merged: 0, others: 0, wrote: false, extra: {}, readOk: !!t.r }, fid = "", ownFile = null, old = null;
       return folderId(t.w, o.folder).then(function (id) { fid = id; return list(t.w, "name=" + q(o.file) + " and " + q(fid) + " in parents"); })
         .then(function (fs) { ownFile = mine(fs); return ownFile ? read(t.w, ownFile.id) : null; })
@@ -468,6 +504,7 @@ window.DriveSync = (function () {
           others.forEach(function (x) { if (x && x.app === o.app) { res.others++; res.merged += o.apply(x); } });
           var next = o.data(), a = copy(next), b = copy(old); if (a) delete a.made; if (b) delete b.made;
           if (old && str(a) === str(b)) return null;
+          if (!old && o.empty && o.empty()) return null;
           res.wrote = true;
           var body = JSON.stringify(next);
           if (!ownFile) return create(t.w, o.file, fid, body);
@@ -484,11 +521,11 @@ window.DriveSync = (function () {
         .then(function () { return res; });
     });
   }
-  return { sync: sync, stamps: stamps, snap: snap, track: track, merge: merge };
+  return { sync: sync, why: why, stamps: stamps, snap: snap, track: track, merge: merge };
 })();
 </script>
 <!-- /part:DriveSync -->
-<!-- part:StudySummary v202612312153 needs:GAuth -->
+<!-- part:StudySummary v202701021728 needs:GAuth -->
 <script>
 /* StudySummary: 学習の要約(数だけ)を作り、ほかのアプリ(A)が読める所に置く部品。
    StudySummary.count([{subject, ids:[記録の番号]}], 記録[{t:"YYYYMMDDhhmm", lid, res:"○"|"×"|…}]) = 要約
@@ -549,7 +586,7 @@ return{KEY,count,days,store,drive}})();
 <div id="gcid_box" class="hide"><label class="mu" for="gcid">クライアント ID</label><input type="text" id="gcid"></div></div>
 <div class="card stack"><b>取り込み</b><input type="file" id="f_in" class="hide" multiple><button type="button" class="b wide" id="go_pick">ファイルを選ぶ</button><label class="ck"><input type="checkbox" id="sw_add" checked>今ある分に足す</label><div id="imp_msg" class="mu" role="status"></div></div>
 <div class="card stack"><b>書き出し</b><div class="grid2"><button type="button" class="b" id="go_all">全データ</button><button type="button" class="b" id="go_rec">記録 CSV</button><button type="button" class="b" id="go_anki">Anki CSV</button></div></div>
-<div class="card stack"><button type="button" class="b warn wide" id="go_clr">端末の記録を消す</button><div class="mu num" id="ver">202612312153</div></div>
+<div class="card stack"><button type="button" class="b warn wide" id="go_clr">端末の記録を消す</button><div class="mu num" id="ver">202701021728</div></div>
 </section>
 
 <section id="s_run">
@@ -580,7 +617,7 @@ mark{background:var(--base);color:var(--onbase);border-radius:4px;padding:0 3px;
 .slow .pg{grid-column:1/-1}
 </style>
 <script>
-const VER="202612312153";
+const VER="202701021728";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=Ui.esc;
 /* ---- 保存(キーと形は前の版のまま。足したもの: tanto_exam_v1=本番の結果、tanto_exam_run_v1=途中の本番、tanto_home_v1=開いた直後に出す数、tanto_ask_v1=あとでAIに質問する印と質問文、tanto_m_v1=法改正の印、tanto_dead_v1=改正により没肢にしたもの) ---- */
@@ -1018,16 +1055,23 @@ $("#go_clr").onclick=()=>{if(confirm("端末の記録と本番の結果を消し
 async function loadData(k){let v=null;try{v=await idbGet(k)}catch(e){}let ls=null;try{const t=lsGet(k);if(t)ls=JSON.parse(t)}catch(e){}return{v:v||[],ls}}
 const SYNC={folder:"tanto_sync",file:"tanto_sync.json",backup:"tanto_sync_前回.json",app:"tanto"};
 let syncing=false;
-function syncApply(r,dirty){let n=0;const rv=String(r.dver||"");
-if((r.q||[]).length&&(!S.raw.q.length||rv>(lsGet(KD)||""))){setData(r.q,r.l||[]);dirty.add(KQ).add(KL);if((r.g||[]).length){setG(r.g);dirty.add(KG)}if((r.b||[]).length){setB(r.b);dirty.add(KB)}if((r.k||[]).length){setK(r.k);dirty.add(KK)}if((r.m||[]).length){setM(r.m);dirty.add(KM)}setK(S.raw.k);lsSet(KD,rv);n++}
+/* 問題データの合わせ方: 同じ問は版が新しい方。片方にしか無い問や記述は、どちらが新しくても消さずに足す(一部だけ入った端末が、全部入った端末の中身を消さないため)。
+   版が同じで相手が手元を全部含むときは相手に合わせる=並びがそろい、送り直しが続かない */
+const TB=[["q",o=>o.問ID,KQ],["l",o=>o.問ID,KL],["g",gid,KG],["b",o=>o.問ID,KB],["k",o=>o.問ID,KK],["m",gid,KM]];
+function syncData(r,dirty){if(!(r.q||[]).length)return 0;const rv=String(r.dver||""),lv=lsGet(KD)||"",keys=(a,f)=>new Set(a.map(f)),has=(a,b,f)=>{const s=keys(b,f);return a.every(o=>s.has(f(o)))};
+const newer=!S.raw.q.length||rv>lv||rv==lv&&TB.every(([t,f])=>has(S.raw[t],r[t]||[],f)),out={};let n=rv>lv||!S.raw.q.length?1:0;
+TB.forEach(([t,f,key])=>{const L=S.raw[t],X=r[t]||[];if(!X.length)return;const[a,b]=newer?[X,L]:[L,X],s=keys(a,f),more=b.filter(o=>!s.has(f(o))),v=more.length?a.concat(more):a;
+if(v===L||rv==lv&&!more.length&&v.length==L.length&&v.every((o,i)=>f(o)==f(L[i])))return;if(t=="q"&&more.length)v.sort((a,b)=>(Number(b.年度)||0)-(Number(a.年度)||0));if(v.length>L.length)n=1;out[t]=v;dirty.add(key)});
+if(out.q||out.l)setData(out.q||S.raw.q,out.l||S.raw.l);if(out.g)setG(out.g);if(out.b)setB(out.b);if(out.m)setM(out.m);if(out.k)S.raw.k=out.k;if(Object.keys(out).length)setK(S.raw.k);if(rv>lv)lsSet(KD,rv);return n}
+function syncApply(r,dirty){let n=syncData(r,dirty);
 const m=mergeE(r.e||[]);if(m){dirty.add(KE);n+=m}if(r.i&&r.i.m&&Object.keys(r.i.m).length&&String(r.i.ver||"")>String(S.raw.i.ver||"")){setI(r.i);dirty.add(KI1);n++}const mj=mergeJ(r.j||[]);if(mj){dirty.add(KJ);n+=mj}const md=mergeD(r.d||[]);if(md){dirty.add(KDD);n+=md}n+=mergeX(r.x||[]);const c=S.rec.length;addRec(r.rec||[]);return n+S.rec.length-c}
 function syncBox(){Ui.show($("#gcid_box"),!GAuth.native()&&!GAuth.sharedId());if(document.activeElement!==$("#gcid"))$("#gcid").value=GAuth.ownId()}
-async function doSync(){if(syncing)return;const say=t=>{const e=$("#sync_msg");e.textContent=t;Ui.show(e,!!t)};if(!GAuth.ok()){say("クライアント ID がありません");return}
+async function doSync(){if(syncing)return;if(!Boot.ready){Boot.when(doSync);return}const say=(t,ng)=>{const e=$("#sync_msg");e.textContent=t;e.classList.toggle("ng",!!ng);e.classList.toggle("mu",!ng);Ui.show(e,!!t);if(ng)e.scrollIntoView({block:"nearest"})};if(!GAuth.ok()){say("同期できません: "+(GAuth.native()?"アプリを入れ直してください":"クライアント ID がありません"),1);return}
 syncing=true;const busy=v=>{const b=$("#go_sync");if(b)b.disabled=v};busy(true);say("同期中");const dirty=new Set();
-try{const res=await DriveSync.sync({folder:SYNC.folder,file:SYNC.file,backup:SYNC.backup,app:SYNC.app,data:allData,apply:r=>syncApply(r,dirty)});
+try{const res=await DriveSync.sync({folder:SYNC.folder,file:SYNC.file,backup:SYNC.backup,app:SYNC.app,data:allData,empty:()=>!S.raw.q.length&&!S.rec.length&&!S.exams.length,apply:r=>syncApply(r,dirty)});
 const V={[KQ]:()=>S.raw.q,[KL]:()=>S.raw.l,[KG]:()=>S.raw.g,[KB]:()=>S.raw.b,[KK]:()=>S.raw.k,[KE]:eList,[KI1]:()=>S.raw.i,[KJ]:jList,[KM]:()=>S.raw.m,[KDD]:dList};for(const k of dirty)await saveData(k,V[k]());
-say(`同期しました ${tShort(now())}(取り込み ${res.merged}件)`);showCount();const o=sumSave();if(o)await StudySummary.drive(o).catch(e=>console.warn("学習の要約",e))}
-catch(e){say("同期できません: "+(e.message||e))}finally{syncing=false;busy(false)}}
+showCount();if(S.Q.length)say(`同期しました ${tShort(now())}${res.merged?` ・ 受け取り ${res.merged}件`:""}`);else say("同期できません: ドライブに問題がまだありません。問題が入っている端末で、先に同期してください",1);const o=sumSave();if(o)await StudySummary.drive(o).catch(e=>console.warn("学習の要約",e))}
+catch(e){console.warn("同期",e);say("同期できません: "+DriveSync.why(e),1)}finally{syncing=false;busy(false)}}
 $("#gcid").onchange=()=>{GAuth.setClientId($("#gcid").value.trim());Ui.show($("#sync_msg"),false);syncBox()};
 
 /* ---- 起動 ---- */

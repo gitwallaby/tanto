@@ -1,6 +1,6 @@
-// tanto_tool 版 202612312153 : 画面のファイル5つだけを端末に控え、控えから先に出す(すぐ開く・電波がなくても開く)。
+// tanto_tool 版 202701021728 : 画面のファイル5つだけを端末に控え、控えから先に出す(すぐ開く・電波がなくても開く)。
 // ほかの住所(Google ドライブなど)や、下の一覧に無いものには一切触らない=控えに入らない。問題データは端末の保存領域にあり、ここには入らない。
-var VER = "202612312153", CACHE = "tanto2-" + VER;
+var VER = "202701021728", CACHE = "tanto2-" + VER;
 var FILES = ["./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 var ROOT = new URL("./", self.location).href, PAGE = new URL("./index.html", self.location).href;
 var OWN = FILES.map(function (f) { return new URL(f, self.location).href; });
